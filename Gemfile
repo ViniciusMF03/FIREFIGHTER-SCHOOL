@@ -74,7 +74,7 @@ gem "csv", "~> 3.3"
 gem "rails-i18n", "~> 8.1"
 gem "devise-i18n", "~> 1.16"
 
-gem "prawn", "~> 2.4"
+gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2.2"
 
 gem "letter_opener_web", "~> 3.0", group: :development
