@@ -1,0 +1,16 @@
+<%# The student's score placed on the 0–10 scale, with the bands the app uses (below 7, 7 to 9, 9 and up). %>
+<% position = (score.to_f.clamp(0, 10) * 10).round(1) %>
+<div class="w-full" role="img" aria-label="Nota <%= decimal_text(score) %> numa escala de 0 a 10">
+  <div class="relative h-2.5 overflow-hidden rounded-full bg-slate-200">
+    <div class="absolute inset-y-0 left-0 w-[70%] bg-red-200"></div>
+    <div class="absolute inset-y-0 left-[70%] w-[20%] bg-amber-200"></div>
+    <div class="absolute inset-y-0 left-[90%] w-[10%] bg-emerald-200"></div>
+    <div class="absolute inset-y-0 left-0 <%= { low: 'bg-red-700', mid: 'bg-amber-500', high: 'bg-emerald-700' }[score_band(score)] %>" style="width: <%= position %>%"></div>
+  </div>
+  <div class="numeral relative mt-1 h-4 text-xs text-slate-500">
+    <span class="absolute left-0">0</span>
+    <span class="absolute left-[70%] -translate-x-1/2">7</span>
+    <span class="absolute left-[90%] -translate-x-1/2">9</span>
+    <span class="absolute right-0">10</span>
+  </div>
+</div>

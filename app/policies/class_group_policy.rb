@@ -1,0 +1,2 @@
+class ClassGroupPolicy < CommanderOnlyPolicy
+end

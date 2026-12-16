@@ -1,0 +1,42 @@
+commander:
+  name: Comandante
+  email: cmd@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: commander
+  active: true
+  approved_at: <%= 1.month.ago.to_fs(:db) %>
+monitor:
+  name: Monitor A
+  email: mon@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: monitor
+  active: true
+  approved_at: <%= 1.month.ago.to_fs(:db) %>
+other_monitor:
+  name: Monitor B
+  email: mon2@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: monitor
+  active: true
+  approved_at: <%= 1.month.ago.to_fs(:db) %>
+viewer:
+  name: Coord
+  email: view@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: viewer
+  active: true
+  approved_at: <%= 1.month.ago.to_fs(:db) %>
+inactive:
+  name: Old
+  email: old@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: monitor
+  active: false
+  approved_at: <%= 1.month.ago.to_fs(:db) %>
+pending:
+  name: Novo Soldado
+  email: novo@test.local
+  encrypted_password: <%= Devise::Encryptor.digest(User, "secret123") %>
+  role: monitor
+  position: Soldado
+  active: true

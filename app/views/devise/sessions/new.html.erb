@@ -1,0 +1,18 @@
+<% content_for :title, "Entrar" %>
+<div class="mx-auto mt-6 max-w-sm">
+  <%= render "shared/banner", title: "Conduta", subtitle: "Monitoria · Corpo de Bombeiros Militar de MS" %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4 rounded-lg bg-white p-6 shadow-sm" }) do |f| %>
+    <div><%= f.label :email, class: label_classes %><%= f.email_field :email, autofocus: true, autocomplete: "email", class: input_classes, required: true %></div>
+    <div><%= f.label :password, class: label_classes %><%= f.password_field :password, autocomplete: "current-password", class: input_classes, required: true %></div>
+    <label class="flex items-center gap-2 text-sm text-slate-600"><%= f.check_box :remember_me %> Manter conectado</label>
+    <%= f.submit "Entrar", class: "#{btn_classes} w-full py-3" %>
+  <% end %>
+  <% if User.exists? %>
+    <p class="mt-4 text-center text-sm text-slate-600">Não tem cadastro? <%= link_to "Cadastre-se", new_user_registration_path, class: "font-medium text-red-700 hover:underline" %></p>
+    <p class="mt-2 text-center text-xs text-slate-500">Esqueceu a senha? Procure o comandante.</p>
+  <% else %>
+    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-center text-sm text-amber-900">
+      Nenhum usuário ainda. <%= link_to "Crie a conta do comandante", new_user_registration_path, class: "font-semibold underline" %>.
+    </p>
+  <% end %>
+</div>

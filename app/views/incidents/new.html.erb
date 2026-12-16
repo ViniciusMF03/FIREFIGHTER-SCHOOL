@@ -1,0 +1,68 @@
+<% content_for :title, "Registrar ocorrência" %>
+<div class="mb-5 flex items-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+  <div class="min-w-0 flex-1">
+    <p class="text-sm text-slate-600">Novo registro para</p>
+    <h1 class="truncate text-2xl font-semibold leading-tight"><%= @student.full_name %></h1>
+    <p class="text-sm text-slate-500"><%= @student.class_group.name %>, matrícula <span class="numeral"><%= @student.registration_number %></span></p>
+  </div>
+  <%= score_badge(@student.score) %>
+</div>
+
+<%= form_with model: @incident, class: "space-y-5" do |f| %>
+  <%= form_errors(@incident) %>
+  <%= f.hidden_field :student_id %>
+
+  <fieldset>
+    <legend class="mb-2 text-xl font-semibold">1. Escolha o item do regimento</legend>
+    <% if @infractions.empty? %>
+      <p class="rounded-lg bg-white p-4 text-sm text-slate-500 shadow-sm">Nenhum item ativo no regimento.</p>
+    <% end %>
+    <div class="space-y-4">
+      <% Infraction.categories.keys.each do |category| %>
+        <% next unless (items = @infractions[category]) %>
+        <div>
+          <p class="mb-1.5 font-display text-base font-semibold text-slate-600"><%= Infraction::CATEGORY_LABELS[category] %></p>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <% items.each do |infraction| %>
+              <label class="flex cursor-pointer items-center gap-3 rounded-md border-2 border-transparent bg-white p-3 shadow-sm has-[:checked]:border-ink has-[:checked]:shadow-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass">
+                <%= f.radio_button :infraction_id, infraction.id, class: "h-5 w-5 accent-red-700", required: true %>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-medium"><%= infraction.description %></span>
+                  <span class="text-xs text-slate-500"><%= infraction.code %></span>
+                </span>
+                <%= points_badge(infraction.points) %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-4 rounded-lg bg-white p-4 shadow-sm">
+    <legend class="sr-only">Detalhes</legend>
+    <p class="font-display text-xl font-semibold">2. Detalhes</p>
+    <div>
+      <%= f.label :description, class: label_classes %>
+      <%= f.text_area :description, rows: 3, class: input_classes, placeholder: "O que aconteceu? (opcional)" %>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <%= f.label :location, class: label_classes %>
+        <%= f.text_field :location, class: input_classes, placeholder: "Ex.: Pátio, Sala 12", list: "locations" %>
+        <datalist id="locations">
+          <% %w[Pátio Sala Quadra Refeitório Banheiro Corredor Entrada Formatura].each do |loc| %><option value="<%= loc %>"><% end %>
+        </datalist>
+      </div>
+      <div>
+        <%= f.label :occurred_at, class: label_classes %>
+        <%= f.datetime_field :occurred_at, class: input_classes, max: Time.current.end_of_day.strftime("%Y-%m-%dT%H:%M"), required: true %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="flex gap-2">
+    <%= f.submit "Salvar registro", class: "#{btn_classes} flex-1 py-3 text-base sm:flex-none" %>
+    <%= link_to "Cancelar", student_path(@student), class: btn_classes(:secondary) %>
+  </div>
+<% end %>

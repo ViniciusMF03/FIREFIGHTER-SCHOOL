@@ -1,0 +1,18 @@
+uniform:
+  code: L01
+  description: Uniforme em desalinho
+  category: light
+  points: -0.20
+  active: true
+phone:
+  code: M01
+  description: Celular em sala
+  category: medium
+  points: -0.50
+  active: true
+praise:
+  code: E01
+  description: Elogio
+  category: commendation
+  points: 0.50
+  active: true

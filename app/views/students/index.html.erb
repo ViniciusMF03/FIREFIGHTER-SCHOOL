@@ -1,0 +1,45 @@
+<% content_for :title, "Alunos" %>
+<%= render "shared/page_header", title: "Buscar aluno",
+      actions: (current_user.commander? ? safe_join([link_to("Importar CSV", import_students_path, class: btn_classes(:secondary)),
+                                                  link_to("Novo aluno", new_student_path, class: btn_classes)]) : nil) %>
+
+<%= form_with url: root_path, method: :get, class: "mb-4 space-y-2", data: { turbo_frame: "students", controller: "search" } do |f| %>
+  <div class="flex gap-2">
+    <%= f.search_field :q, value: @query, placeholder: "Nome ou matrícula…", autofocus: true, autocomplete: "off",
+          class: "#{input_classes} text-lg", data: { action: "input->search#submit" } %>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= f.select :class_group_id, options_from_collection_for_select(@class_groups, :id, :to_s, @class_group_id),
+          { include_blank: "Todas as turmas" }, class: "#{input_classes} w-auto py-2 text-sm", data: { action: "change->search#submit" } %>
+    <% if current_user.commander? %>
+      <label class="flex items-center gap-2 text-sm text-slate-600">
+        <%= f.check_box :inactive, { checked: params[:inactive] == "1", data: { action: "change->search#submit" } }, "1", nil %>
+        Incluir inativos
+      </label>
+    <% end %>
+    <noscript><%= f.submit "Buscar", class: btn_classes %></noscript>
+  </div>
+<% end %>
+
+<%= turbo_frame_tag "students", target: "_top" do %>
+  <% if @students.empty? %>
+    <p class="rounded-lg bg-white p-6 text-center text-slate-600 shadow-sm">Nenhum aluno com esse nome ou matrícula. Confira a grafia ou escolha outra turma.</p>
+  <% else %>
+    <ul class="divide-y divide-slate-200 overflow-hidden rounded-lg bg-white shadow-sm">
+      <% @students.each do |student| %>
+        <li>
+          <%= link_to student_path(student), class: "flex items-center gap-3 px-4 py-3 hover:bg-slate-50 active:bg-slate-100" do %>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-display text-lg font-semibold leading-tight <%= 'text-slate-400' unless student.active? %>"><%= student.full_name %></p>
+              <p class="flex flex-wrap gap-x-3 text-sm text-slate-500">
+                <span><%= student.class_group.name %></span><span class="numeral">Mat. <%= student.registration_number %></span><%= tag.span("inativo") unless student.active? %>
+              </p>
+            </div>
+            <%= score_badge(student.display_score) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if @students.size >= 100 %><p class="mt-2 text-center text-xs text-slate-500">Mostrando os 100 primeiros. Refine a busca.</p><% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,96 @@
+<% content_for :title, @student.full_name %>
+<div class="mb-4 overflow-hidden rounded-lg bg-white shadow-sm">
+  <div class="grid gap-x-8 gap-y-4 p-5 sm:grid-cols-[1fr_15rem]">
+    <div class="min-w-0">
+      <h1 class="text-3xl font-semibold leading-tight sm:text-4xl"><%= @student.full_name %></h1>
+      <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <div class="flex gap-1.5"><dt class="text-slate-500">Matrícula</dt><dd class="numeral text-base font-medium"><%= @student.registration_number %></dd></div>
+        <div class="flex gap-1.5"><dt class="text-slate-500">Turma</dt><dd class="font-medium"><%= @student.class_group.name %>, <%= @student.class_group.shift_label.downcase %></dd></div>
+        <% unless @student.active? %><dd><%= status_badge(false) %></dd><% end %>
+      </dl>
+    </div>
+    <div class="sm:border-l sm:border-slate-200 sm:pl-6">
+      <p class="text-sm text-slate-600">Nota de conduta</p>
+      <p class="numeral text-6xl font-bold leading-none <%= score_text_classes(@student.score) %>"><%= decimal_text(@student.score) %></p>
+      <div class="mt-3"><%= render "shared/conduct_scale", score: @student.score %></div>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+    <% if policy(Incident).create? && @student.active? %>
+      <%= link_to "Registrar ocorrência", new_incident_path(student_id: @student.id), class: "#{btn_classes} flex-1 py-3 text-base sm:flex-none" %>
+    <% end %>
+    <% if policy(@student).edit? %>
+      <%= link_to "Editar", edit_student_path(@student), class: btn_classes(:secondary) %>
+    <% end %>
+  </div>
+</div>
+
+<% if policy(Guardian).index? %>
+  <section class="mb-6 rounded-lg bg-white p-5 shadow-sm">
+    <h2 class="mb-2 text-xl font-semibold">Pais ou responsáveis</h2>
+    <% if @student.guardians.empty? %>
+      <p class="text-sm text-slate-500">Nenhum responsável cadastrado.</p>
+    <% else %>
+      <ul class="divide-y divide-slate-100">
+        <% @student.guardians.each do |guardian| %>
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium"><%= guardian.name %></p>
+              <p class="text-xs text-slate-500"><%= guardian.relationship_label %></p>
+            </div>
+            <div class="flex flex-col items-end gap-1 text-sm">
+              <% if guardian.phone.present? %><%= link_to guardian.formatted_phone, "tel:#{guardian.phone_digits}", class: "py-1 font-medium text-red-700 hover:underline" %><% end %>
+              <% if guardian.email.present? %><%= mail_to guardian.email, class: "break-all text-red-700 hover:underline" %><% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>
+
+<h2 class="mb-2 text-xl font-semibold">Histórico <span class="numeral font-medium text-slate-500"><%= @incidents.size %></span></h2>
+<% if @incidents.empty? %>
+  <p class="rounded-lg bg-white p-6 text-center text-slate-500 shadow-sm">Nenhum registro.</p>
+<% else %>
+  <ul class="space-y-2">
+    <% @incidents.each do |incident| %>
+      <li class="rounded-lg bg-white p-4 shadow-sm <%= 'opacity-70' if incident.canceled? || incident.rejected? %> <%= 'ring-1 ring-amber-300' if incident.pending? %>">
+        <div class="flex items-start gap-3">
+          <div class="min-w-0 flex-1">
+            <p class="font-medium">
+              <span class="text-slate-500"><%= incident.infraction.code %></span> <%= incident.infraction.description %>
+            </p>
+            <p class="mt-0.5 text-xs text-slate-500">
+              <%= l_datetime(incident.occurred_at) %><%= " · #{incident.location}" if incident.location.present? %> · por <%= incident.user.name %>
+            </p>
+            <% if incident.description.present? %><p class="mt-2 text-sm text-slate-700"><%= incident.description %></p><% end %>
+            <% if incident.pending? %>
+              <p class="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900">
+                <strong>Aguardando aprovação do comandante.</strong> Os pontos ainda não contam na nota.
+              </p>
+            <% elsif incident.rejected? %>
+              <p class="mt-2 rounded-md bg-slate-50 p-2 text-xs text-slate-600">
+                <strong>Recusado</strong> por <%= incident.reviewed_by&.name %> em <%= l_datetime(incident.reviewed_at) %>: <%= incident.reject_reason %>
+              </p>
+            <% end %>
+            <% if incident.canceled? %>
+              <p class="mt-2 rounded-md bg-slate-50 p-2 text-xs text-slate-600">
+                <strong>Cancelado</strong> por <%= incident.canceled_by&.name %> em <%= l_datetime(incident.canceled_at) %>: <%= incident.cancel_reason %>
+              </p>
+            <% end %>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <%= points_badge(incident.points, muted: !incident.counts?) %>
+            <% if policy(incident).approve? %>
+              <%= link_to "Aprovar", incident_path(incident), class: "text-xs font-medium text-amber-800 hover:underline" %>
+            <% end %>
+            <% if policy(incident).cancel? %>
+              <%= link_to "Cancelar", incident_path(incident), class: "text-xs font-medium text-red-700 hover:underline" %>
+            <% end %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

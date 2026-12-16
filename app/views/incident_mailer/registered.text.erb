@@ -1,0 +1,15 @@
+Prezado(a) <%= @guardian.name %>,
+
+<% if @incident.points.positive? -%>
+Informamos que <%= @student.full_name %> (<%= @incident.class_group.name %>) recebeu um elogio em <%= @incident.occurred_at.strftime("%d/%m/%Y às %H:%M") %><%= ", no local #{@incident.location}" if @incident.location.present? %>:
+<% else -%>
+Informamos que foi feito um registro disciplinar para <%= @student.full_name %> (<%= @incident.class_group.name %>) em <%= @incident.occurred_at.strftime("%d/%m/%Y às %H:%M") %><%= ", no local #{@incident.location}" if @incident.location.present? %>:
+<% end -%>
+
+<%= @incident.infraction.code %> – <%= @incident.infraction.description %> (<%= @incident.infraction.category_label.downcase %>, <%= points_text(@incident.points) %> <%= @incident.points.abs >= 2 ? "pontos" : "ponto" %>)
+Nota de conduta atual: <%= decimal_text(@student.score) %>
+
+Em caso de dúvidas, procure a coordenação da escola.
+
+<%= @school %>
+Mensagem automática. Por favor, não responda.

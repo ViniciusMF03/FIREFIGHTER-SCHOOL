@@ -1,0 +1,17 @@
+<% content_for :title, "Regimento" %>
+<%= render "shared/page_header", title: "Catálogo do regimento", subtitle: "Infrações perdem pontos; elogios ganham.",
+      actions: link_to("Novo item", new_infraction_path, class: btn_classes) %>
+<ul class="divide-y divide-slate-100 overflow-hidden rounded-lg bg-white shadow-sm">
+  <% @infractions.each do |i| %>
+    <li class="flex items-center gap-3 px-4 py-3 <%= 'opacity-50' unless i.active? %>">
+      <span class="w-12 font-mono text-sm text-slate-500"><%= i.code %></span>
+      <div class="min-w-0 flex-1">
+        <p class="font-medium"><%= i.description %></p>
+        <p class="mt-0.5 flex gap-2"><%= category_badge(i) %><%= status_badge(i.active?) unless i.active? %></p>
+      </div>
+      <%= points_badge(i.points) %>
+      <%= link_to "Editar", edit_infraction_path(i), class: "text-sm text-red-700 hover:underline" %>
+    </li>
+  <% end %>
+  <% if @infractions.empty? %><li class="px-4 py-6 text-center text-slate-500">Nenhum item.</li><% end %>
+</ul>

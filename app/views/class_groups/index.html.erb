@@ -1,0 +1,28 @@
+<% content_for :title, "Turmas" %>
+<%= render "shared/page_header", title: "Turmas", actions: link_to("Nova turma", new_class_group_path, class: btn_classes) %>
+<div class="overflow-hidden rounded-lg bg-white shadow-sm">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-sm font-medium text-slate-600">
+      <tr><th class="px-4 py-2">Turma</th><th class="hidden px-4 py-2 sm:table-cell">Série</th><th class="px-4 py-2">Turno</th><th class="px-4 py-2">Ano</th><th class="px-4 py-2 text-right">Alunos</th><th></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% @class_groups.each do |g| %>
+        <tr>
+          <td class="px-4 py-2 font-medium"><%= link_to g.name, root_path(class_group_id: g.id), class: "hover:underline" %></td>
+          <td class="hidden px-4 py-2 sm:table-cell"><%= g.grade %></td>
+          <td class="px-4 py-2"><%= g.shift_label %></td>
+          <td class="px-4 py-2"><%= g.year %></td>
+          <td class="px-4 py-2 text-right tabular-nums"><%= g.students_count %></td>
+          <td class="whitespace-nowrap px-4 py-2 text-right">
+            <%= link_to "Editar", edit_class_group_path(g), class: "text-red-700 hover:underline" %>
+            <% if g.students_count.zero? %>
+              <%= button_to "Excluir", class_group_path(g), method: :delete, form_class: "inline", class: "ml-2 text-slate-500 hover:underline cursor-pointer",
+                    data: { turbo_confirm: "Excluir a turma #{g.name}?" } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @class_groups.empty? %><tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhuma turma.</td></tr><% end %>
+    </tbody>
+  </table>
+</div>

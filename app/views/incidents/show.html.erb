@@ -1,0 +1,60 @@
+<% content_for :title, "Registro ##{@incident.id}" %>
+<%= render "shared/page_header", title: "Registro ##{@incident.id}" %>
+
+<div class="space-y-3 rounded-lg bg-white p-4 shadow-sm">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <p class="text-lg font-semibold"><%= link_to @incident.student.full_name, student_path(@incident.student), class: "hover:underline" %></p>
+      <p class="text-sm text-slate-500"><%= @incident.student.class_group.name %> · Mat. <%= @incident.student.registration_number %></p>
+    </div>
+    <div class="flex flex-col items-end gap-1">
+      <%= points_badge(@incident.points, muted: !@incident.counts?) %>
+      <%= incident_status_pill(@incident) %>
+    </div>
+  </div>
+  <dl class="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+    <div><dt class="text-slate-500">Item</dt><dd><%= @incident.infraction.code %> – <%= @incident.infraction.description %> <%= category_badge(@incident.infraction) %></dd></div>
+    <div><dt class="text-slate-500">Data/hora</dt><dd><%= l_datetime(@incident.occurred_at) %></dd></div>
+    <div><dt class="text-slate-500">Local</dt><dd><%= @incident.location.presence || "—" %></dd></div>
+    <div><dt class="text-slate-500">Registrado por</dt><dd><%= @incident.user.name %> em <%= l_datetime(@incident.created_at) %></dd></div>
+    <div class="sm:col-span-2"><dt class="text-slate-500">Observação</dt><dd><%= @incident.description.presence || "—" %></dd></div>
+    <div><dt class="text-slate-500">Situação</dt><dd><%= @incident.status_label %></dd></div>
+    <% if @incident.reviewed_by %>
+      <div><dt class="text-slate-500"><%= @incident.rejected? ? "Recusado por" : "Aprovado por" %></dt>
+        <dd><%= @incident.reviewed_by.name %> em <%= l_datetime(@incident.reviewed_at) %></dd></div>
+    <% end %>
+    <% if @incident.rejected? %>
+      <div class="sm:col-span-2"><dt class="text-slate-500">Motivo da recusa</dt><dd><%= @incident.reject_reason %></dd></div>
+    <% end %>
+    <% if @incident.canceled? %>
+      <div class="sm:col-span-2"><dt class="text-slate-500">Cancelamento</dt>
+        <dd>Por <%= @incident.canceled_by&.name %> em <%= l_datetime(@incident.canceled_at) %>: <%= @incident.cancel_reason %></dd></div>
+    <% end %>
+  </dl>
+</div>
+
+<% if policy(@incident).approve? %>
+  <div class="mt-4 space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 shadow-sm">
+    <p class="font-semibold text-amber-900">Aguardando a sua aprovação</p>
+    <p class="text-sm text-slate-700">Ao aprovar, os pontos passam a contar na nota do aluno e os responsáveis com e-mail são avisados.</p>
+    <%= button_to "Aprovar registro", approve_incident_path(@incident), method: :patch, class: "#{btn_classes} w-full sm:w-auto" %>
+    <%= form_with model: @incident, url: reject_incident_path(@incident), method: :patch, class: "space-y-2 border-t border-amber-200 pt-3" do |f| %>
+      <%= f.label :reject_reason, "Ou recusar, informando o motivo", class: label_classes %>
+      <%= f.text_area :reject_reason, rows: 2, required: true, class: input_classes %>
+      <%= f.submit "Recusar registro", class: btn_classes(:secondary), data: { turbo_confirm: "Recusar este registro? Os pontos não vão contar." } %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if policy(@incident).cancel? %>
+  <%= form_with model: @incident, url: cancel_incident_path(@incident), method: :patch,
+        class: "mt-4 space-y-3 rounded-lg border border-red-200 bg-white p-4 shadow-sm" do |f| %>
+    <p class="font-semibold text-red-800">Cancelar registro</p>
+    <p class="text-sm text-slate-600">O registro não será apagado: ficará no histórico como cancelado, com o motivo e seu nome. Os pontos deixam de contar na nota.</p>
+    <div>
+      <%= f.label :cancel_reason, class: label_classes %>
+      <%= f.text_area :cancel_reason, rows: 2, required: true, class: input_classes %>
+    </div>
+    <%= f.submit "Confirmar cancelamento", class: btn_classes(:danger), data: { turbo_confirm: "Cancelar este registro?" } %>
+  <% end %>
+<% end %>

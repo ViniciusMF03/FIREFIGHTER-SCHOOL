@@ -1,0 +1,10 @@
+ana:
+  full_name: Ana Souza
+  registration_number: "1001"
+  class_group: eighth_a
+  active: true
+bruno:
+  full_name: Bruno Lima
+  registration_number: "1002"
+  class_group: eighth_a
+  active: true

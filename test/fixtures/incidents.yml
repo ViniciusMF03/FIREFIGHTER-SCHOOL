@@ -1,0 +1,18 @@
+ana_uniform:
+  student: ana
+  infraction: uniform
+  user: monitor
+  class_group: eighth_a
+  occurred_at: <%= 1.day.ago.to_fs(:db) %>
+  points: -0.20
+  status: active
+ana_phone_canceled:
+  student: ana
+  infraction: phone
+  user: other_monitor
+  class_group: eighth_a
+  occurred_at: <%= 2.days.ago.to_fs(:db) %>
+  points: -0.50
+  status: canceled
+  cancel_reason: Engano
+  canceled_by: commander

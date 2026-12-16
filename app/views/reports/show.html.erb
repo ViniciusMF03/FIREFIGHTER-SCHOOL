@@ -1,0 +1,127 @@
+<% content_for :title, "Relatórios" %>
+<%= render "shared/page_header", title: "Relatórios",
+      subtitle: (current_user.monitor? ? "Somente os registros feitos por você" : "Escolha os filtros e gere em PDF ou Excel (CSV)") %>
+
+<% today = Date.current %>
+<nav class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Relatórios prontos">
+  <% { "Infrações do mês" => { view: "students", period: "month", month: today.month, year: today.year, kind: "infraction" },
+       "Reincidentes do mês (3+)" => { view: "students", period: "month", month: today.month, year: today.year, kind: "infraction", min_count: 3 },
+       "Elogios do mês" => { view: "students", period: "month", month: today.month, year: today.year, kind: "commendation" },
+       "Relatório anual #{today.year}" => { view: "summary", period: "year", year: today.year } }.each do |label, filters| %>
+    <%= link_to label, report_path(filters), class: "shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50" %>
+  <% end %>
+</nav>
+
+<%= form_with url: report_path, method: :get, class: "mb-4 space-y-4 rounded-lg bg-white p-4 shadow-sm", data: { controller: "report-filters" } do |f| %>
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="col-span-2">
+      <%= f.label :view, "Modelo", class: label_classes %>
+      <%= f.select :view, options_for_select(IncidentReport::VIEWS.invert, @report.view), {}, class: input_classes %>
+    </div>
+    <div class="col-span-2">
+      <%= f.label :period, "Período", class: label_classes %>
+      <%= f.select :period, options_for_select(IncidentReport::PERIODS.invert, @report.period), {}, class: input_classes,
+            data: { report_filters_target: "period", action: "change->report-filters#toggle" } %>
+    </div>
+    <div data-report-filters-target="field" data-periods="month">
+      <%= f.label :month, "Mês", class: label_classes %>
+      <%= f.select :month, options_for_select(IncidentReport::MONTHS.each_with_index.map { |m, i| [m, i + 1] }, @report.month), {}, class: input_classes %>
+    </div>
+    <div data-report-filters-target="field" data-periods="month year">
+      <%= f.label :year, "Ano", class: label_classes %>
+      <%= f.select :year, options_for_select(@years, @report.year), {}, class: input_classes %>
+    </div>
+    <div data-report-filters-target="field" data-periods="custom">
+      <%= f.label :from, "De", class: label_classes %><%= f.date_field :from, value: @report.from, class: input_classes %>
+    </div>
+    <div data-report-filters-target="field" data-periods="custom">
+      <%= f.label :to, "Até", class: label_classes %><%= f.date_field :to, value: @report.to, class: input_classes %>
+    </div>
+    <div>
+      <%= f.label :class_group_id, "Turma", class: label_classes %>
+      <%= f.select :class_group_id, options_from_collection_for_select(@class_groups, :id, :to_s, @report.class_group_id), { include_blank: "Todas" }, class: input_classes %>
+    </div>
+    <div>
+      <%= f.label :kind, "Tipo", class: label_classes %>
+      <%= f.select :kind, options_for_select(IncidentReport::KINDS.invert, @report.kind), { include_blank: "Todos" }, class: input_classes %>
+    </div>
+  </div>
+
+  <details class="rounded-lg bg-slate-50 p-3" <%= "open" if (@report.to_params.keys & %w[shift category infraction_id user_id q min_count]).any? || @report.status != "active" || @report.contacts %>>
+    <summary class="cursor-pointer py-1 text-sm font-medium text-slate-700">Mais filtros</summary>
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div>
+        <%= f.label :shift, "Turno", class: label_classes %>
+        <%= f.select :shift, options_for_select(ClassGroup::SHIFT_LABELS.invert, @report.shift), { include_blank: "Todos" }, class: input_classes %>
+      </div>
+      <div>
+        <%= f.label :category, "Categoria", class: label_classes %>
+        <%= f.select :category, options_for_select(Infraction::CATEGORY_LABELS.invert, @report.category), { include_blank: "Todas" }, class: input_classes %>
+      </div>
+      <div class="col-span-2">
+        <%= f.label :infraction_id, "Item do regimento", class: label_classes %>
+        <%= f.select :infraction_id, options_from_collection_for_select(@infractions, :id, ->(i) { "#{i.code} – #{i.description}" }, @report.infraction_id), { include_blank: "Todos" }, class: input_classes %>
+      </div>
+      <% if @users.any? %>
+        <div class="col-span-2">
+          <%= f.label :user_id, "Registrado por", class: label_classes %>
+          <%= f.select :user_id, options_from_collection_for_select(@users, :id, :name, @report.user_id), { include_blank: "Todos" }, class: input_classes %>
+        </div>
+      <% end %>
+      <div class="col-span-2">
+        <%= f.label :q, "Aluno", class: label_classes %>
+        <%= f.search_field :q, value: @report.q, placeholder: "Nome ou matrícula", autocomplete: "off", class: input_classes %>
+      </div>
+      <div>
+        <%= f.label :status, "Situação", class: label_classes %>
+        <%= f.select :status, options_for_select(IncidentReport::STATUSES.invert, @report.status), {}, class: input_classes %>
+      </div>
+      <div>
+        <%= f.label :min_count, "Mín. por aluno", class: label_classes %>
+        <%= f.number_field :min_count, value: @report.min_count, min: 1, placeholder: "Ex.: 3", class: input_classes %>
+      </div>
+      <% if policy(Guardian).index? %>
+        <label class="col-span-2 flex items-center gap-2 text-sm">
+          <%= f.check_box :contacts, { checked: @report.contacts }, "1", nil %> Incluir contato dos responsáveis
+        </label>
+      <% end %>
+    </div>
+  </details>
+
+  <div class="flex gap-2">
+    <%= f.submit "Gerar relatório", name: nil, class: "#{btn_classes} flex-1 py-3 sm:flex-none" %>
+    <%= link_to "Limpar", report_path, class: btn_classes(:secondary) %>
+  </div>
+<% end %>
+
+<% if @report.invalid? %>
+  <%= form_errors(@report) %>
+<% else %>
+  <% t = @report.totals %>
+  <section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-semibold"><%= @report.title %></h2>
+        <p class="text-sm text-slate-600"><%= @report.period_label %></p>
+        <% @report.filter_labels.each do |name, value| %><p class="text-xs text-slate-500"><%= name %>: <%= value %></p><% end %>
+      </div>
+      <% if t.records.positive? %>
+        <div class="flex gap-2">
+          <%= link_to "Baixar PDF", report_path(@report.to_params.merge(format: :pdf)), class: btn_classes, data: { turbo: false } %>
+          <%= link_to "Excel (CSV)", report_path(@report.to_params.merge(format: :csv)), class: btn_classes(:secondary), data: { turbo: false } %>
+        </div>
+      <% end %>
+    </div>
+    <dl class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+      <% { "Alunos" => t.students, "Infrações" => t.infractions, "Elogios" => t.commendations, "Cancelados" => t.canceled, "Pontos" => points_text(t.points) }.each do |label, value| %>
+        <div><dt class="text-sm text-slate-500"><%= label %></dt><dd class="numeral text-3xl font-semibold leading-tight"><%= value %></dd></div>
+      <% end %>
+    </dl>
+  </section>
+
+  <% if t.records.zero? %>
+    <p class="rounded-lg bg-white p-6 text-center text-slate-500 shadow-sm">Nenhum registro encontrado com estes filtros.</p>
+  <% else %>
+    <%= render @report.view %>
+  <% end %>
+<% end %>

@@ -1,0 +1,24 @@
+<% rows = @report.by_student %>
+<ul class="divide-y divide-slate-100 overflow-hidden rounded-lg bg-white shadow-sm">
+  <% rows.first(ReportsController::PREVIEW_LIMIT).each do |row| %>
+    <li class="px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <%= link_to row.label, student_path(row.record), class: "block truncate font-medium hover:underline" %>
+          <p class="text-xs text-slate-500">
+            Mat. <%= row.record.registration_number %> · <%= row.detail %> ·
+            <%= [[row.infractions, "infração", "infrações"], [row.commendations, "elogio", "elogios"], [row.canceled, "cancelado", "cancelados"]]
+                  .filter_map { |n, one, many| "#{n} #{n == 1 ? one : many}" if n.positive? }.join(", ") %>
+          </p>
+        </div>
+        <%= points_badge(row.points) %>
+        <div class="text-center"><%= score_badge(row.record.display_score) %><p class="text-[11px] text-slate-500">nota atual</p></div>
+      </div>
+      <% if @report.contacts %>
+        <% if row.record.guardians.empty? %><p class="mt-1 text-xs text-slate-500">Sem responsável cadastrado</p><% end %>
+        <% row.record.guardians.each do |guardian| %><p class="mt-1 text-xs text-slate-600"><%= guardian %></p><% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+<%= render "preview_limit", total: rows.size %>

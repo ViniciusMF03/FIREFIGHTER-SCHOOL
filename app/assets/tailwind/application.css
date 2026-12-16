@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/*
+  Conduta design tokens.
+  Fire red is the corps' color: the header and the one main action per screen.
+  Brass comes from the insignia: active tab and keyboard focus.
+  Ink is the navy of the school banner: all text.
+  Condensed Barlow is the lettering of fire engines and unit plates: titles, names and scores.
+*/
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
+
+  --color-ink: #172233;
+  --color-paper: #eceff2;
+  --color-brass: #b8892b;
+  --color-brass-light: #e9d29a;
+
+  /* Fire red replaces Tailwind's red everywhere. */
+  --color-red-50: #fcf0ef;
+  --color-red-100: #f8dad7;
+  --color-red-200: #f0b3ad;
+  --color-red-300: #e4847b;
+  --color-red-600: #c42b20;
+  --color-red-700: #a9221a;
+  --color-red-800: #8a1b15;
+  --color-red-900: #6b1510;
+
+  /* Panels are outlined, not floating: a hairline in ink instead of a soft shadow. */
+  --shadow-sm: 0 0 0 1px rgb(23 34 51 / 0.1), 0 1px 1px rgb(23 34 51 / 0.04);
+}
+
+@layer base {
+  body {
+    color: var(--color-ink);
+    font-feature-settings: "tnum" 0;
+  }
+  h1, h2, h3, legend {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* Scores and points read like plate numbers. */
+  .numeral {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+}

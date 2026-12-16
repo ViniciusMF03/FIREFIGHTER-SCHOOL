@@ -1,0 +1,6 @@
+<%# The school banner (school name with the fire department and school crests), then the page title. %>
+<div class="mb-6 text-center">
+  <%= image_tag "banner-escola.jpg", alt: Rails.configuration.x.school_name, class: "mb-4 w-full rounded-lg shadow-sm" %>
+  <h1 class="text-4xl font-semibold leading-tight"><%= title %></h1>
+  <% if local_assigns[:subtitle] %><p class="text-sm text-slate-600"><%= subtitle %></p><% end %>
+</div>

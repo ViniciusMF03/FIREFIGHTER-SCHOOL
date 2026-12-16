@@ -1,0 +1,15 @@
+Comandante <%= @commander.name %>,
+
+<%= @incident.user.name %> fez um registro que aguarda a sua aprovação. Os pontos só contam na nota depois que o senhor aprovar.
+
+<%= @student.full_name %> (<%= @incident.class_group.name %>)
+<%= @incident.infraction.code %> – <%= @incident.infraction.description %> · <%= points_text(@incident.points) %>
+<%= @incident.occurred_at.strftime("%d/%m/%Y às %H:%M") %><%= " · #{@incident.location}" if @incident.location.present? %>
+<% if @incident.description.present? -%>
+Observação: <%= @incident.description %>
+<% end -%>
+
+Aprovar ou recusar: <%= incident_url(@incident) %>
+
+<%= @school %>
+Mensagem automática do Conduta.

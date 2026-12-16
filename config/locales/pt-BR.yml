@@ -1,0 +1,66 @@
+pt-BR:
+  devise:
+    failure:
+      inactive_account: "Sua conta está desativada. Procure o comandante."
+      pending_approval: "Seu cadastro ainda aguarda aprovação do comandante."
+    registrations:
+      signed_up: "Bem-vindo! Você é o primeiro usuário e entrou como comandante."
+      signed_up_but_pending_approval: "Cadastro recebido! Você poderá entrar assim que o comandante aprovar seu acesso."
+  activerecord:
+    models:
+      user: { one: "Usuário", other: "Usuários" }
+      guardian: { one: "Responsável", other: "Responsáveis" }
+      class_group: { one: "Turma", other: "Turmas" }
+      student: { one: "Aluno", other: "Alunos" }
+      infraction: { one: "Item do regimento", other: "Itens do regimento" }
+      incident: { one: "Registro", other: "Registros" }
+    attributes:
+      user:
+        name: "Nome"
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação da senha"
+        role: "Perfil de acesso"
+        position: "Cargo ou função"
+        active: "Ativo"
+      guardian:
+        name: "Nome"
+        relationship: "Parentesco"
+        phone: "Telefone"
+        email: "E-mail"
+      class_group:
+        name: "Nome"
+        grade: "Série"
+        shift: "Turno"
+        year: "Ano letivo"
+      student:
+        full_name: "Nome completo"
+        registration_number: "Matrícula"
+        class_group: "Turma"
+        class_group_id: "Turma"
+        active: "Ativo"
+        guardians: "Responsáveis"
+        guardians.base: "Responsável"
+        guardians.name: "Nome do responsável"
+        guardians.phone: "Telefone do responsável"
+        guardians.email: "E-mail do responsável"
+        guardians.relationship: "Parentesco"
+      infraction:
+        code: "Código"
+        description: "Descrição"
+        category: "Categoria"
+        points: "Pontos"
+        active: "Ativo"
+      incident:
+        student: "Aluno"
+        infraction: "Infração/elogio"
+        user: "Registrado por"
+        description: "Observação"
+        occurred_at: "Data/hora"
+        location: "Local"
+        points: "Pontos"
+        status: "Situação"
+        cancel_reason: "Motivo do cancelamento"
+        reject_reason: "Motivo da recusa"
+        reviewed_by: "Revisado por"
+        canceled_by: "Cancelado por"

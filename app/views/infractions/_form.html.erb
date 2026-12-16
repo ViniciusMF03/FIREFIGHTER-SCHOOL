@@ -1,0 +1,14 @@
+<%= form_with model: infraction, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm" do |f| %>
+  <%= form_errors(infraction) %>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div><%= f.label :code, class: label_classes %><%= f.text_field :code, class: input_classes, placeholder: "L01", required: true %></div>
+    <div><%= f.label :category, class: label_classes %><%= f.select :category, Infraction::CATEGORY_LABELS.invert, {}, class: input_classes %></div>
+    <div><%= f.label :points, class: label_classes %><%= f.number_field :points, step: 0.05, class: input_classes, placeholder: "-0.20", required: true %></div>
+  </div>
+  <div><%= f.label :description, class: label_classes %><%= f.text_field :description, class: input_classes, required: true %></div>
+  <label class="flex items-center gap-2 text-sm"><%= f.check_box :active %> Ativo (disponível para novos registros)</label>
+  <% if infraction.persisted? %>
+    <p class="text-xs text-slate-500">Alterar a pontuação não muda registros já feitos — cada registro guarda os pontos da época.</p>
+  <% end %>
+  <div class="flex gap-2"><%= f.submit "Salvar", class: btn_classes %><%= link_to "Voltar", infractions_path, class: btn_classes(:secondary) %></div>
+<% end %>

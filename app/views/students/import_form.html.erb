@@ -1,0 +1,35 @@
+<% content_for :title, "Importar alunos" %>
+<%= render "shared/page_header", title: "Importar alunos (CSV)", subtitle: "Exportação do sistema da rede estadual" %>
+
+<% if @result %>
+  <% if @result.errors.any? %>
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+      <p class="font-semibold">Nada foi importado. Corrija o arquivo:</p>
+      <ul class="mt-1 list-disc pl-5"><% @result.errors.first(30).each do |e| %><li><%= e %></li><% end %></ul>
+    </div>
+  <% else %>
+    <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+      Importação concluída: <strong><%= @result.created %></strong> criados, <strong><%= @result.updated %></strong> atualizados.
+      <%= link_to "Ver alunos", root_path, class: "underline" %>
+    </div>
+  <% end %>
+<% end %>
+
+<%# Full-page submit: the result is rendered in place (Turbo only follows redirects). %>
+<%= form_with url: import_students_path, multipart: true, data: { turbo: false }, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm" do |f| %>
+  <div>
+    <%= f.label :file, "Arquivo CSV", class: label_classes %>
+    <%= f.file_field :file, accept: ".csv,text/csv", required: true, class: "block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2" %>
+  </div>
+  <div>
+    <%= f.label :year, "Ano letivo (para turmas novas)", class: label_classes %>
+    <%= f.number_field :year, value: Date.current.year, class: "#{input_classes} w-32" %>
+  </div>
+  <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+    <p class="font-semibold">Formato esperado</p>
+    <p>Colunas: <code>matricula</code>, <code>nome</code>, <code>turma</code> (separador <code>,</code> ou <code>;</code>). Alunos já existentes (mesma matrícula) são atualizados; turmas que não existem são criadas.</p>
+    <pre class="mt-2 overflow-x-auto">matricula;nome;turma
+20260001;Ana Clara Souza;8º A</pre>
+  </div>
+  <%= f.submit "Importar", class: btn_classes %>
+<% end %>

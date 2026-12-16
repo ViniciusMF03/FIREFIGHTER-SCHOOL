@@ -1,0 +1,7 @@
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-3xl font-semibold leading-tight"><%= title %></h1>
+    <% if local_assigns[:subtitle] %><p class="text-sm text-slate-600"><%= subtitle %></p><% end %>
+  </div>
+  <% if local_assigns[:actions] %><div class="flex gap-2"><%= actions %></div><% end %>
+</div>

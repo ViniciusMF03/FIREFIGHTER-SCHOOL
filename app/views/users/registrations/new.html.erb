@@ -1,0 +1,23 @@
+<% content_for :title, "Cadastro" %>
+<div class="mx-auto mt-6 max-w-sm">
+  <%= render "shared/banner", title: (@first_account ? "Primeiro acesso" : "Criar cadastro"),
+        subtitle: (@first_account ? "Esta será a conta do comandante, que depois aprova os demais." : "Seu acesso é liberado depois da aprovação do comandante.") %>
+  <%= form_for(resource, as: resource_name, url: user_registration_path, html: { class: "space-y-4 rounded-lg bg-white p-6 shadow-sm" }) do |f| %>
+    <%= form_errors(resource) %>
+    <div><%= f.label :name, "Nome completo", class: label_classes %><%= f.text_field :name, autofocus: true, autocomplete: "name", class: input_classes, required: true %></div>
+    <div>
+      <%= f.label :position, class: label_classes %>
+      <%= f.text_field :position, list: "positions", placeholder: "Ex.: Soldado, Sargento, Professor(a)", autocomplete: "organization-title", class: input_classes, required: true %>
+      <datalist id="positions"><% User::POSITION_SUGGESTIONS.each do |p| %><option value="<%= p %>"><% end %></datalist>
+    </div>
+    <div><%= f.label :email, class: label_classes %><%= f.email_field :email, autocomplete: "email", class: input_classes, required: true %></div>
+    <div>
+      <%= f.label :password, class: label_classes %>
+      <%= f.password_field :password, autocomplete: "new-password", class: input_classes, required: true, minlength: 8 %>
+      <p class="mt-1 text-xs text-slate-500">Mínimo de 8 caracteres.</p>
+    </div>
+    <div><%= f.label :password_confirmation, class: label_classes %><%= f.password_field :password_confirmation, autocomplete: "new-password", class: input_classes, required: true %></div>
+    <%= f.submit(@first_account ? "Criar conta do comandante" : "Enviar cadastro", class: "#{btn_classes} w-full py-3") %>
+  <% end %>
+  <p class="mt-4 text-center text-sm text-slate-600">Já tem cadastro? <%= link_to "Entrar", new_user_session_path, class: "font-medium text-red-700 hover:underline" %></p>
+</div>

@@ -1,0 +1,18 @@
+<%= form_with model: user, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm" do |f| %>
+  <%= form_errors(user) %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :name, class: label_classes %><%= f.text_field :name, class: input_classes, required: true %></div>
+    <div><%= f.label :email, class: label_classes %><%= f.email_field :email, class: input_classes, required: true, autocomplete: "off" %></div>
+    <div>
+      <%= f.label :position, class: label_classes %>
+      <%= f.text_field :position, list: "positions", class: input_classes, placeholder: "Ex.: Soldado, Professor(a)" %>
+      <datalist id="positions"><% User::POSITION_SUGGESTIONS.each do |p| %><option value="<%= p %>"><% end %></datalist>
+    </div>
+    <div><%= f.label :role, class: label_classes %><%= f.select :role, User::ROLE_LABELS.invert, {}, class: input_classes %></div>
+    <div class="flex items-end"><label class="flex items-center gap-2 pb-3 text-sm"><%= f.check_box :active %> Ativo (pode entrar no sistema)</label></div>
+    <div><%= f.label :password, class: label_classes %><%= f.password_field :password, class: input_classes, autocomplete: "new-password", required: user.new_record? %></div>
+    <div><%= f.label :password_confirmation, class: label_classes %><%= f.password_field :password_confirmation, class: input_classes, autocomplete: "new-password" %></div>
+  </div>
+  <% if user.persisted? %><p class="text-xs text-slate-500">Deixe a senha em branco para mantê-la.</p><% end %>
+  <div class="flex gap-2"><%= f.submit "Salvar", class: btn_classes %><%= link_to "Voltar", users_path, class: btn_classes(:secondary) %></div>
+<% end %>

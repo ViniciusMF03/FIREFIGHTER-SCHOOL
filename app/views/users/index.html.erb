@@ -1,0 +1,40 @@
+<% content_for :title, "Usuários" %>
+<%= render "shared/page_header", title: "Usuários", subtitle: "Cada monitor deve ter seu próprio login.",
+      actions: link_to("Novo usuário", new_user_path, class: btn_classes) %>
+<% if @pending.any? %>
+  <section class="mb-6">
+    <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
+      Aguardando aprovação <span class="rounded-full bg-amber-400 px-2 text-sm font-bold text-amber-950"><%= @pending.size %></span>
+    </h2>
+    <ul class="divide-y divide-amber-100 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 shadow-sm">
+      <% @pending.each do |u| %>
+        <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+          <div class="min-w-0 flex-1">
+            <p class="font-medium"><%= u.name %> <span class="text-sm font-normal text-slate-600">· <%= u.position %></span></p>
+            <p class="truncate text-xs text-slate-500"><%= u.email %> · pediu acesso em <%= l_datetime(u.created_at) %></p>
+          </div>
+          <%= form_with url: approve_user_path(u), method: :patch, class: "flex items-center gap-2" do |f| %>
+            <%= f.select :role, User::ROLE_LABELS.invert, {}, class: "#{input_classes} w-auto py-1.5 text-sm", "aria-label": "Perfil de acesso para #{u.name}" %>
+            <%= f.submit "Aprovar", class: "#{btn_classes} py-1.5" %>
+          <% end %>
+          <%= button_to "Recusar", reject_user_path(u), method: :delete, class: "#{btn_classes(:danger)} py-1.5",
+                data: { turbo_confirm: "Recusar o cadastro de #{u.name}?" } %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<ul class="divide-y divide-slate-100 overflow-hidden rounded-lg bg-white shadow-sm">
+  <% @users.each do |u| %>
+    <li class="flex items-center gap-3 px-4 py-3 <%= 'opacity-50' unless u.active? %>">
+      <div class="min-w-0 flex-1">
+        <p class="font-medium"><%= u.name %> <%= "(você)" if u == current_user %></p>
+        <p class="truncate text-xs text-slate-500"><%= [u.position.presence, u.email].compact.join(" · ") %></p>
+      </div>
+      <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"><%= u.role_label %></span>
+      <%= status_badge(u.active?) %>
+      <%= link_to "Editar", edit_user_path(u), class: "text-sm text-red-700 hover:underline" %>
+    </li>
+  <% end %>
+</ul>

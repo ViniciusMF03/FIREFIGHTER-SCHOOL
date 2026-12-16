@@ -1,0 +1,28 @@
+<%= form_with model: student, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm" do |f| %>
+  <%= form_errors(student) %>
+  <div><%= f.label :full_name, class: label_classes %><%= f.text_field :full_name, class: input_classes, required: true %></div>
+  <div><%= f.label :registration_number, class: label_classes %><%= f.text_field :registration_number, class: input_classes, required: true %></div>
+  <div>
+    <%= f.label :class_group_id, class: label_classes %>
+    <%= f.collection_select :class_group_id, ClassGroup.ordered, :id, :to_s, { prompt: "Selecione…" }, class: input_classes, required: true %>
+    <% if ClassGroup.none? %><p class="mt-1 text-xs text-slate-500">Cadastre uma <%= link_to "turma", new_class_group_path, class: "underline" %> primeiro.</p><% end %>
+  </div>
+  <label class="flex items-center gap-2 text-sm"><%= f.check_box :active %> Ativo</label>
+
+  <fieldset data-controller="nested-form">
+    <legend class="text-sm font-semibold text-slate-700">Pais ou responsáveis</legend>
+    <p class="mb-2 text-xs text-slate-500">Informe ao menos um contato (telefone ou e-mail) para cada responsável.</p>
+    <div class="space-y-3" data-nested-form-target="list">
+      <%= f.fields_for :guardians do |g| %><%= render "guardian_fields", g: g %><% end %>
+    </div>
+    <template data-nested-form-target="template">
+      <%= f.fields_for :guardians, Guardian.new, child_index: "NEW_RECORD" do |g| %><%= render "guardian_fields", g: g %><% end %>
+    </template>
+    <button type="button" class="<%= btn_classes(:secondary) %> mt-3" data-action="nested-form#add">+ Adicionar responsável</button>
+  </fieldset>
+
+  <div class="flex gap-2">
+    <%= f.submit "Salvar", class: btn_classes %>
+    <%= link_to "Voltar", student.persisted? ? student_path(student) : root_path, class: btn_classes(:secondary) %>
+  </div>
+<% end %>

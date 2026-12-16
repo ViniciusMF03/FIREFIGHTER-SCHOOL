@@ -1,0 +1,10 @@
+<div class="rounded-lg border border-slate-200 p-3" data-nested-form-target="item">
+  <%= g.hidden_field :_destroy, data: { nested_form_destroy: true } %>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div><%= g.label :name, class: label_classes %><%= g.text_field :name, class: input_classes, autocomplete: "off" %></div>
+    <div><%= g.label :relationship, class: label_classes %><%= g.select :relationship, Guardian::RELATIONSHIP_LABELS.invert, {}, class: input_classes %></div>
+    <div><%= g.label :phone, class: label_classes %><%= g.telephone_field :phone, class: input_classes, placeholder: "(67) 99999-9999", autocomplete: "off" %></div>
+    <div><%= g.label :email, class: label_classes %><%= g.email_field :email, class: input_classes, placeholder: "opcional", autocomplete: "off" %></div>
+  </div>
+  <button type="button" class="mt-2 py-1 text-sm font-medium text-red-700 hover:underline cursor-pointer" data-action="nested-form#remove">Remover responsável</button>
+</div>

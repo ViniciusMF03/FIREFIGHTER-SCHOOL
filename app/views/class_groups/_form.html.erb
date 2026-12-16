@@ -1,0 +1,10 @@
+<%= form_with model: class_group, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm" do |f| %>
+  <%= form_errors(class_group) %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :name, class: label_classes %><%= f.text_field :name, class: input_classes, placeholder: "Ex.: 8º B", required: true %></div>
+    <div><%= f.label :grade, class: label_classes %><%= f.text_field :grade, class: input_classes, placeholder: "Ex.: 8º ano" %></div>
+    <div><%= f.label :shift, class: label_classes %><%= f.select :shift, ClassGroup::SHIFT_LABELS.invert, {}, class: input_classes %></div>
+    <div><%= f.label :year, class: label_classes %><%= f.number_field :year, class: input_classes, required: true %></div>
+  </div>
+  <div class="flex gap-2"><%= f.submit "Salvar", class: btn_classes %><%= link_to "Voltar", class_groups_path, class: btn_classes(:secondary) %></div>
+<% end %>

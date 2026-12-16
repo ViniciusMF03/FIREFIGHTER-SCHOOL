@@ -1,0 +1,20 @@
+<ul class="divide-y divide-slate-100 overflow-hidden rounded-lg bg-white shadow-sm">
+  <% @report.detailed_incidents.limit(ReportsController::PREVIEW_LIMIT).each do |incident| %>
+    <li class="flex items-start gap-3 px-4 py-3 <%= 'opacity-60' if incident.canceled? %>">
+      <div class="min-w-0 flex-1">
+        <%= link_to incident.student.full_name, incident_path(incident), class: "block truncate font-medium hover:underline" %>
+        <p class="text-sm"><%= incident.infraction.code %> – <%= incident.infraction.description %></p>
+        <p class="text-xs text-slate-500">
+          <%= [l_datetime(incident.occurred_at), incident.class_group.name, incident.location.presence, "por #{incident.user.name}"].compact.join(" · ") %>
+        </p>
+        <% if incident.description.present? %><p class="mt-1 text-sm text-slate-700"><%= incident.description %></p><% end %>
+        <% if incident.canceled? %><p class="mt-1 text-xs text-slate-600"><strong>Cancelado:</strong> <%= incident.cancel_reason %></p><% end %>
+        <% if @report.contacts %>
+          <% incident.student.guardians.each do |guardian| %><p class="mt-1 text-xs text-slate-600"><%= guardian %></p><% end %>
+        <% end %>
+      </div>
+      <%= points_badge(incident.points, muted: incident.canceled?) %>
+    </li>
+  <% end %>
+</ul>
+<%= render "preview_limit", total: @report.totals.records %>

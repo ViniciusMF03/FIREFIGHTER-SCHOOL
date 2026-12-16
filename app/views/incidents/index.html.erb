@@ -1,0 +1,58 @@
+<% content_for :title, "Registros" %>
+<%= render "shared/page_header", title: "Registros",
+      subtitle: (current_user.monitor? ? "Seus registros" : "Todos os registros") %>
+
+<% if @pending&.any? %>
+  <section class="mb-6">
+    <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
+      Aguardando aprovação <span class="rounded-full bg-amber-400 px-2 text-sm font-bold text-amber-950"><%= @pending.size %></span>
+    </h2>
+    <ul class="divide-y divide-amber-100 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 shadow-sm">
+      <% @pending.each do |incident| %>
+        <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+          <%= link_to incident_path(incident), class: "min-w-0 flex-1 hover:underline" do %>
+            <p class="truncate font-medium"><%= incident.student.full_name %> <span class="text-sm font-normal text-slate-600">· <%= incident.class_group.name %></span></p>
+            <p class="truncate text-xs text-slate-600">
+              <%= incident.infraction.code %> <%= incident.infraction.description %> · <%= l_datetime(incident.occurred_at) %> · por <%= incident.user.name %>
+            </p>
+          <% end %>
+          <%= points_badge(incident.points) %>
+          <%= button_to "Aprovar", approve_incident_path(incident), method: :patch, class: "#{btn_classes} py-1.5" %>
+          <%= link_to "Recusar", incident_path(incident), class: "#{btn_classes(:secondary)} py-1.5" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<%= form_with url: incidents_path, method: :get, class: "mb-4 grid grid-cols-2 gap-2 rounded-lg bg-white p-3 shadow-sm sm:grid-cols-5" do |f| %>
+  <%= f.select :class_group_id, options_from_collection_for_select(@class_groups, :id, :to_s, params[:class_group_id]),
+        { include_blank: "Todas as turmas" }, class: "#{input_classes} py-2 text-sm" %>
+  <%= f.select :status, Incident::STATUS_LABELS.map { |value, label| [ label, value ] }, { include_blank: "Todas situações", selected: params[:status] },
+        class: "#{input_classes} py-2 text-sm" %>
+  <%= f.date_field :from, value: params[:from], class: "#{input_classes} py-2 text-sm", "aria-label": "De" %>
+  <%= f.date_field :to, value: params[:to], class: "#{input_classes} py-2 text-sm", "aria-label": "Até" %>
+  <%= f.submit "Filtrar", class: "#{btn_classes} col-span-2 sm:col-span-1" %>
+<% end %>
+
+<% if @incidents.empty? %>
+  <p class="rounded-lg bg-white p-6 text-center text-slate-500 shadow-sm">Nenhum registro encontrado.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 overflow-hidden rounded-lg bg-white shadow-sm">
+    <% @incidents.each do |incident| %>
+      <li>
+        <%= link_to incident_path(incident), class: "flex items-center gap-3 px-4 py-3 hover:bg-slate-50 #{'opacity-60' if incident.canceled? || incident.rejected?}" do %>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-medium"><%= incident.student.full_name %></p>
+            <p class="truncate text-xs text-slate-500">
+              <%= incident.infraction.code %> <%= incident.infraction.description %> · <%= l_datetime(incident.occurred_at) %> · <%= incident.user.name %>
+            </p>
+          </div>
+          <%= incident_status_pill(incident) %>
+          <%= points_badge(incident.points, muted: !incident.counts?) %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% if @incidents.size >= 200 %><p class="mt-2 text-center text-xs text-slate-500">Mostrando os 200 mais recentes. Use os filtros.</p><% end %>
+<% end %>
