@@ -50,14 +50,16 @@ class IncidentsController < ApplicationController
     if reason.blank?
       redirect_to @incident, alert: "Informe o motivo do cancelamento."
     else
-      @incident.cancel!(by: current_user, reason:)
+      return redirect_to(@incident, alert: "Esse registro já foi alterado.") unless @incident.cancel!(by: current_user, reason:)
+
       redirect_to student_path(@incident.student), notice: "Registro cancelado."
     end
   end
 
   def approve
     @incident = authorize Incident.find(params[:id])
-    @incident.approve!(by: current_user)
+    return redirect_back_or_to(incidents_path, alert: "Esse registro já foi revisado.") unless @incident.approve!(by: current_user)
+
     notified = notify_guardians(@incident)
     redirect_back_or_to incidents_path,
                         notice: "Registro de #{@incident.student.full_name} aprovado (#{helpers.points_text(@incident.points)}). #{notice_for(notified)}"
@@ -69,7 +71,8 @@ class IncidentsController < ApplicationController
     if reason.blank?
       redirect_to @incident, alert: "Informe o motivo da recusa."
     else
-      @incident.reject!(by: current_user, reason:)
+      return redirect_to(@incident, alert: "Esse registro já foi revisado.") unless @incident.reject!(by: current_user, reason:)
+
       redirect_to incidents_path, notice: "Registro de #{@incident.student.full_name} recusado. Os pontos não contam."
     end
   end

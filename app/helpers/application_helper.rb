@@ -66,8 +66,10 @@ module ApplicationHelper
   end
 
   # Records waiting for the commander, shown next to "Registros" in the menu.
-  def pending_incidents_badge
-    pending_badge(Incident.pending.count) if current_user&.commander?
+  def pending_incidents_badge = pending_badge(pending_incidents_count)
+
+  def pending_incidents_count
+    @pending_incidents_count ||= current_user&.commander? ? Incident.pending.count : 0
   end
 
   def incident_status_pill(incident)

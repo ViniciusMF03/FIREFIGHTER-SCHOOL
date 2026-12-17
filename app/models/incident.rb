@@ -30,20 +30,30 @@ class Incident < ApplicationRecord
   # Points stop or never start counting, so the badge shows them struck through.
   def counts? = active?
 
+  # Each change locks the row and checks the status again, so two commanders clicking at the same
+  # moment can't both act (and guardians are never e-mailed twice). Returns false if it was too late.
   def approve!(by:)
-    update!(status: :active, reviewed_by: by, reviewed_at: Time.current)
+    transition!(from: :pending) { update!(status: :active, reviewed_by: by, reviewed_at: Time.current) }
   end
 
   def reject!(by:, reason:)
-    update!(status: :rejected, reviewed_by: by, reviewed_at: Time.current, reject_reason: reason)
+    transition!(from: :pending) { update!(status: :rejected, reviewed_by: by, reviewed_at: Time.current, reject_reason: reason) }
   end
 
   # Records are never deleted: canceling keeps the original plus who/why/when.
   def cancel!(by:, reason:)
-    update!(status: :canceled, canceled_by: by, cancel_reason: reason, canceled_at: Time.current)
+    transition!(from: :active) { update!(status: :canceled, canceled_by: by, cancel_reason: reason, canceled_at: Time.current) }
   end
 
   private
+
+  def transition!(from:)
+    with_lock do
+      next false unless status == from.to_s
+      yield
+      true
+    end
+  end
 
   def student_and_infraction_active
     errors.add(:student, "está inativo") if student && !student.active?

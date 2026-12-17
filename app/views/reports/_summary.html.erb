@@ -7,16 +7,16 @@
         <table class="w-full text-sm">
           <thead class="bg-slate-50 text-left text-xs text-slate-500">
             <tr>
-              <th class="px-4 py-2"><span class="sr-only">Grupo</span></th>
-              <% ["Alunos", "Infr.", "Elog.", "Canc.", "Pontos"].each do |h| %><th class="px-1.5 py-2 sm:px-3 text-right"><%= h %></th><% end %>
+              <th class="py-2 pl-3 pr-1 sm:px-4"><span class="sr-only">Grupo</span></th>
+              <% ["Alunos", "Infr.", "Elog.", "Pend.", "Canc./rec.", "Pontos"].each do |h| %><th class="px-1 py-2 sm:px-3 text-right"><%= h %></th><% end %>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <% rows.each do |row| %>
               <tr>
-                <td class="min-w-24 px-4 py-2 font-medium"><%= row.label %></td>
-                <% [row.students, row.infractions, row.commendations, row.canceled, points_text(row.points)].each do |value| %>
-                  <td class="px-1.5 py-2 sm:px-3 text-right tabular-nums"><%= value %></td>
+                <td class="min-w-20 py-2 pl-3 pr-1 font-medium sm:min-w-24 sm:px-4"><%= row.label %></td>
+                <% [row.students, row.infractions, row.commendations, row.pending, row.canceled, points_text(row.points)].each do |value| %>
+                  <td class="px-1 py-2 sm:px-3 text-right tabular-nums"><%= value %></td>
                 <% end %>
               </tr>
             <% end %>

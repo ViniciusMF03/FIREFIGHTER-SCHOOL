@@ -76,8 +76,13 @@
           <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           Alunos
         <% end %>
-        <%= link_to incidents_path, class: "flex flex-col items-center py-2 text-xs font-medium #{controller_name == 'incidents' ? 'text-red-700' : 'text-slate-500'}" do %>
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg>
+        <%= link_to incidents_path, class: "relative flex flex-col items-center py-2 text-xs font-medium #{controller_name == 'incidents' ? 'text-red-700' : 'text-slate-500'}" do %>
+          <span class="relative">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg>
+            <% if (count = pending_incidents_count).positive? %>
+              <span class="absolute -right-3 -top-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-ink" aria-label="<%= count %> aguardando aprovação"><%= count %></span>
+            <% end %>
+          </span>
           Registros
         <% end %>
         <%= link_to report_path, class: "flex flex-col items-center py-2 text-xs font-medium #{controller_name == 'reports' ? 'text-red-700' : 'text-slate-500'}" do %>

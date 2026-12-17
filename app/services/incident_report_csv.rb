@@ -16,30 +16,30 @@ class IncidentReportCsv
   private
 
   def students
-    row "Matrícula", "Aluno", "Turma atual", "Infrações", "Elogios", "Cancelados", "Pontos no período", "Nota atual", *contact_header
+    row "Matrícula", "Aluno", "Turma atual", "Infrações", "Elogios", "Pendentes", "Cancelados ou recusados", "Pontos no período", "Nota atual", *contact_header
     @report.by_student.each do |r|
       student = r.record
-      row student.registration_number, student.full_name, r.detail, r.infractions, r.commendations, r.canceled,
+      row student.registration_number, student.full_name, r.detail, r.infractions, r.commendations, r.pending, r.canceled,
           r.points, student.display_score, *contacts(student)
     end
   end
 
   def incidents
     row "Data/hora", "Matrícula", "Aluno", "Turma", "Código", "Item", "Categoria", "Pontos", "Local", "Observação",
-        "Registrado por", "Situação", "Motivo do cancelamento", *contact_header
+        "Registrado por", "Situação", "Motivo do cancelamento ou da recusa", *contact_header
     @report.detailed_incidents.each do |i|
       row i.occurred_at.strftime("%d/%m/%Y %H:%M"), i.student.registration_number, i.student.full_name, i.class_group.name,
           i.infraction.code, i.infraction.description, i.infraction.category_label, i.points, i.location, i.description,
-          i.user.name, (i.canceled? ? "Cancelado" : "Ativo"), i.cancel_reason, *contacts(i.student)
+          i.user.name, i.status_label, (i.cancel_reason || i.reject_reason), *contacts(i.student)
     end
   end
 
   def summary
-    row "Seção", "Item", "Alunos", "Infrações", "Elogios", "Cancelados", "Pontos"
+    row "Seção", "Item", "Alunos", "Infrações", "Elogios", "Pendentes", "Cancelados ou recusados", "Pontos"
     t = @report.totals
-    row "Total", "", t.students, t.infractions, t.commendations, t.canceled, t.points
+    row "Total", "", t.students, t.infractions, t.commendations, t.pending, t.canceled, t.points
     @report.summary_sections.each do |section, rows|
-      rows.each { |r| row section, r.label, r.students, r.infractions, r.commendations, r.canceled, r.points }
+      rows.each { |r| row section, r.label, r.students, r.infractions, r.commendations, r.pending, r.canceled, r.points }
     end
   end
 

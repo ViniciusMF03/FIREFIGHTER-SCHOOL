@@ -11,8 +11,9 @@ class IncidentReport
   MONTHS = %w[Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro].freeze
   YEARS = (2000..2100)
 
-  Totals = Struct.new(:records, :students, :infractions, :commendations, :canceled, :points)
-  Row = Struct.new(:label, :detail, :students, :infractions, :commendations, :canceled, :points, :record)
+  # pending: waiting for a commander. canceled: canceled or rejected. Neither adds points.
+  Totals = Struct.new(:records, :students, :infractions, :commendations, :pending, :canceled, :points)
+  Row = Struct.new(:label, :detail, :students, :infractions, :commendations, :pending, :canceled, :points, :record)
 
   attribute :view, :string, default: "students"
   attribute :period, :string, default: "month"
@@ -107,7 +108,7 @@ class IncidentReport
   def totals
     @totals ||= Totals.new(*incidents.pick(
       Arel.sql("COUNT(*)"), Arel.sql("COUNT(DISTINCT incidents.student_id)"), *counters
-    ) || [ 0, 0, 0, 0, 0, 0 ])
+    ) || [ 0, 0, 0, 0, 0, 0, 0 ])
   end
 
   # One row per student, worst balance first (best first when listing commendations).
@@ -128,7 +129,7 @@ class IncidentReport
     found = grouped(month_sql).index_by(&:label)
     keys = period == "year" ? (1..12).map { |m| format("%d-%02d", year, m) } : found.keys.sort
     keys.map do |key|
-      row = found[key] || Row.new(key, nil, 0, 0, 0, 0, BigDecimal("0"))
+      row = found[key] || Row.new(key, nil, 0, 0, 0, 0, 0, BigDecimal("0"))
       y, m = key.split("-").map(&:to_i)
       row.tap { |r| r.label = "#{MONTHS[m - 1]} de #{y}" }
     end
@@ -152,12 +153,12 @@ class IncidentReport
       item = items.fetch(r.label)
       r.label = "#{item.code} – #{item.description}"
     end
-    rows.sort_by { |r| [ -(r.infractions + r.commendations + r.canceled), r.label ] }
+    rows.sort_by { |r| [ -(r.infractions + r.commendations + r.pending + r.canceled), r.label ] }
   end
 
   def by_location
     grouped("COALESCE(NULLIF(TRIM(incidents.location), ''), 'Não informado')")
-      .sort_by { |r| [ -(r.infractions + r.commendations + r.canceled), r.label ] }
+      .sort_by { |r| [ -(r.infractions + r.commendations + r.pending + r.canceled), r.label ] }
   end
 
   def summary_sections
@@ -202,14 +203,14 @@ class IncidentReport
     scope
   end
 
-  # Canceled records are counted apart and never add points.
+  # Only approved records add points. Pending, canceled and rejected ones are counted apart.
   def counters
-    active = Incident.statuses[:active]
-    canceled = Incident.statuses[:canceled]
+    active, canceled, pending, rejected = Incident.statuses.values_at("active", "canceled", "pending", "rejected")
     [
       "COUNT(*) FILTER (WHERE incidents.status = #{active} AND incidents.points < 0)",
       "COUNT(*) FILTER (WHERE incidents.status = #{active} AND incidents.points > 0)",
-      "COUNT(*) FILTER (WHERE incidents.status = #{canceled})",
+      "COUNT(*) FILTER (WHERE incidents.status = #{pending})",
+      "COUNT(*) FILTER (WHERE incidents.status IN (#{canceled}, #{rejected}))",
       "COALESCE(SUM(incidents.points) FILTER (WHERE incidents.status = #{active}), 0)"
     ].map { |sql| Arel.sql(sql) }
   end

@@ -112,8 +112,9 @@
         </div>
       <% end %>
     </div>
-    <dl class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
-      <% { "Alunos" => t.students, "Infrações" => t.infractions, "Elogios" => t.commendations, "Cancelados" => t.canceled, "Pontos" => points_text(t.points) }.each do |label, value| %>
+    <dl class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <% { "Alunos" => t.students, "Infrações" => t.infractions, "Elogios" => t.commendations, "Pendentes" => t.pending,
+          "Cancelados ou recusados" => t.canceled, "Pontos" => points_text(t.points) }.each do |label, value| %>
         <div><dt class="text-sm text-slate-500"><%= label %></dt><dd class="numeral text-3xl font-semibold leading-tight"><%= value %></dd></div>
       <% end %>
     </dl>

@@ -7,7 +7,7 @@
           <%= link_to row.label, student_path(row.record), class: "block truncate font-medium hover:underline" %>
           <p class="text-xs text-slate-500">
             Mat. <%= row.record.registration_number %> · <%= row.detail %> ·
-            <%= [[row.infractions, "infração", "infrações"], [row.commendations, "elogio", "elogios"], [row.canceled, "cancelado", "cancelados"]]
+            <%= [[row.infractions, "infração", "infrações"], [row.commendations, "elogio", "elogios"], [row.pending, "pendente", "pendentes"], [row.canceled, "cancelado ou recusado", "cancelados ou recusados"]]
                   .filter_map { |n, one, many| "#{n} #{n == 1 ? one : many}" if n.positive? }.join(", ") %>
           </p>
         </div>

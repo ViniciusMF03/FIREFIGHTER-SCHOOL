@@ -110,4 +110,27 @@ class IncidentReportTest < ActiveSupport::TestCase
     student = students(student) if student.is_a?(Symbol)
     Incident.create!(student:, infraction: infractions(infraction), user: users(user), occurred_at: Time.zone.parse(time), **attrs)
   end
+
+  test "pending and rejected records are counted apart, never add points, and say so in the CSV" do
+    waiting = record(:bruno, :uniform, "2026-10-20 10:00")
+    waiting.update!(status: :pending)
+    refused = record(:bruno, :phone, "2026-10-21 10:00")
+    refused.update!(status: :pending)
+    refused.reject!(by: users(:commander), reason: "Dispensado")
+    october = { period: "month", month: 10, year: 2026 }
+
+    pending = report(**october, status: "pending")
+    assert_equal [ 1, 1, 0, BigDecimal("0") ], pending.totals.to_a.values_at(0, 4, 2, 6)
+    assert_equal 1, pending.by_student.sum(&:pending)
+
+    all = report(**october, status: "any")
+    assert_equal 1, all.totals.pending
+    assert_equal 2, all.totals.canceled, "canceled + rejected"
+    assert_equal report(**october).totals.points, all.totals.points
+    assert_equal all.totals.points, all.by_month.sum(&:points)
+
+    csv = IncidentReportCsv.new(report(**october, view: "incidents", status: "any")).render
+    assert_match "Aguardando aprovação", csv
+    assert_match "Recusado;Dispensado", csv
+  end
 end

@@ -52,8 +52,8 @@ class IncidentReportPdf
 
   def totals
     t = @report.totals
-    table [ %w[Alunos Infrações Elogios Cancelados Pontos],
-           [ t.students, t.infractions, t.commendations, t.canceled, points_text(t.points) ] ], numeric: 0..4
+    table [ [ "Alunos", "Infrações", "Elogios", "Pendentes", "Cancel./recus.", "Pontos" ],
+           [ t.students, t.infractions, t.commendations, t.pending, t.canceled, points_text(t.points) ] ], numeric: 0..5
     @pdf.move_down 14
   end
 
@@ -72,10 +72,10 @@ class IncidentReportPdf
 
   def incidents
     rows = @report.detailed_incidents.map do |i|
-      notes = [ i.location, i.description, ("CANCELADO: #{i.cancel_reason}" if i.canceled?) ].compact_blank.join("\n")
+      notes = [ i.location, i.description, status_note(i) ].compact_blank.join("\n")
       notes = [ notes, *i.student.guardians.map(&:to_s) ].compact_blank.join("\n") if @report.contacts
       [ i.occurred_at.strftime("%d/%m/%Y %H:%M"), "#{i.student.full_name}\nMat. #{i.student.registration_number}",
-       i.class_group.name, "#{i.infraction.code} – #{i.infraction.description}", notes, i.user.name, points_text(i.points) ]
+       i.class_group.name, "#{i.infraction.code} – #{i.infraction.description}", notes, i.user.name, (i.counts? ? points_text(i.points) : "(#{points_text(i.points)})") ]
     end
     list [ "Data/hora", "Aluno", "Turma", "Item", "Local / observação", "Registrado por", "Pontos" ], rows,
          numeric: 6..6, widths: { 0 => 80, 1 => 140, 2 => 50, 3 => 150, 5 => 85, 6 => 48 }
@@ -87,10 +87,19 @@ class IncidentReportPdf
       @pdf.start_new_page if @pdf.cursor < 90
       @pdf.text title, size: 12, style: :bold
       @pdf.move_down 4
-      list [ "", "Alunos", "Infrações", "Elogios", "Cancelados", "Pontos" ],
-           rows.map { |r| [ r.label, r.students, r.infractions, r.commendations, r.canceled, points_text(r.points) ] },
-           numeric: 1..5, widths: { 1 => 50, 2 => 58, 3 => 52, 4 => 64, 5 => 56 }
+      list [ "", "Alunos", "Infr.", "Elog.", "Pend.", "Canc./rec.", "Pontos" ],
+           rows.map { |r| [ r.label, r.students, r.infractions, r.commendations, r.pending, r.canceled, points_text(r.points) ] },
+           numeric: 1..6, widths: { 1 => 46, 2 => 40, 3 => 40, 4 => 40, 5 => 58, 6 => 52 }
       @pdf.move_down 14
+    end
+  end
+
+  # Records whose points don't count say so, with the reason.
+  def status_note(incident)
+    case incident.status
+    when "canceled" then "CANCELADO: #{incident.cancel_reason}"
+    when "rejected" then "RECUSADO: #{incident.reject_reason}"
+    when "pending" then "AGUARDANDO APROVAÇÃO"
     end
   end
 

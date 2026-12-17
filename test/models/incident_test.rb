@@ -35,4 +35,22 @@ class InfractionTest < ActiveSupport::TestCase
     assert_not Infraction.new(code: "X2", description: "x", category: :commendation, points: -0.5).valid?
     assert Infraction.new(code: "X3", description: "x", category: :serious, points: -1).valid?
   end
+
+  test "a record is reviewed only once, even if a stale copy tries again" do
+    incident = incidents(:ana_uniform)
+    incident.update!(status: :pending)
+    stale = Incident.find(incident.id)
+    assert incident.approve!(by: users(:commander))
+    assert_not stale.approve!(by: users(:commander)), "second approval must be refused"
+    assert_not stale.reject!(by: users(:commander), reason: "tarde demais")
+    assert incident.reload.active?
+    assert_nil incident.reject_reason
+  end
+
+  test "an already canceled record is not canceled again" do
+    stale = Incident.find(incidents(:ana_uniform).id)
+    assert incidents(:ana_uniform).cancel!(by: users(:commander), reason: "Primeiro")
+    assert_not stale.cancel!(by: users(:other_monitor), reason: "Segundo")
+    assert_equal "Primeiro", incidents(:ana_uniform).reload.cancel_reason
+  end
 end
