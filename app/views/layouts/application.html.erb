@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="h-full bg-paper">
   <head>
+    <meta name="author" content="Vinicius Macedo Ferrer">
     <title><%= content_for(:title) ? "#{content_for(:title)} · Conduta" : "Conduta" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#a9221a">
@@ -68,6 +69,10 @@
         <div class="mb-4 rounded-md border-l-4 border-red-700 bg-white px-4 py-3 text-sm text-red-800 shadow-sm" role="alert"><%= alert %></div>
       <% end %>
       <%= yield %>
+
+      <footer class="mt-10 border-t border-slate-300 pt-4 text-center text-xs text-slate-500">
+        Conduta © <%= Date.current.year %> Vinicius Macedo Ferrer · Todos os direitos reservados
+      </footer>
     </main>
 
     <% if user_signed_in? %>

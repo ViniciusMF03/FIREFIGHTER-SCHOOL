@@ -122,6 +122,7 @@ class IncidentReportPdf
     @pdf.repeat(:all) do
       @pdf.fill_color GRAY
       @pdf.draw_text "Documento com dados de menores - uso restrito (LGPD)", at: [ 0, -24 ], size: 8
+      @pdf.draw_text "Conduta © #{Date.current.year} Vinicius Macedo Ferrer", at: [ 0, -34 ], size: 7
       @pdf.fill_color "000000"
     end
     @pdf.number_pages "Página <page> de <total>", at: [ @pdf.bounds.right - 120, -18 ], width: 120, align: :right, size: 8

@@ -218,3 +218,11 @@ bin/rails db:seed          # load seed data
 bin/rails test             # run tests
 bin/rails routes | grep incident
 ```
+
+---
+
+## 8. Author and rights
+
+**Conduta** was created and is maintained by **Vinicius Macedo Ferrer** ([@ViniciusMF03](https://github.com/ViniciusMF03)), for the monitors team of the Escola Cívico-Militar Prof. Alberto Elpídio Ferreira Dias (Corpo de Bombeiros Militar de Mato Grosso do Sul).
+
+© 2026 Vinicius Macedo Ferrer. All rights reserved. See [LICENSE](LICENSE).
