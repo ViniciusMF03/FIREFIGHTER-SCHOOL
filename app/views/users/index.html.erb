@@ -1,6 +1,6 @@
 <% content_for :title, "Usuários" %>
-<%= render "shared/page_header", title: "Usuários", subtitle: "Cada monitor deve ter seu próprio login.",
-      actions: link_to("Novo usuário", new_user_path, class: btn_classes) %>
+<%= render "shared/page_header", title: "Usuários", subtitle: "Só o comandante cadastra funcionários. Cada um recebe o próprio login por e-mail.",
+      actions: link_to("Cadastrar funcionário", new_user_path, class: btn_classes) %>
 <% if @pending.any? %>
   <section class="mb-6">
     <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">

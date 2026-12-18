@@ -163,11 +163,13 @@ bin/rails db:seed
 | Approve / reject a monitor's record (points count only after approval) | ❌ | ✅ | ❌ |
 | Cancel/edit incident (with reason) | ❌ | ✅ | ❌ |
 | Manage infraction catalog | ❌ | ✅ | ❌ |
-| Manage users / students | ❌ | ✅ | ❌ |
+| Register employees (send their login by e-mail) / manage students | ❌ | ✅ | ❌ |
 | Reports (PDF / CSV) & dashboards | own records | ✅ | ✅ |
 | See guardians' contacts | ❌ | ✅ | ✅ |
 
 **Monitor records wait for approval.** A monitor's record starts as *pending*: commanders get an e-mail and a counter on Registros. The points count, and guardians are e-mailed, only after a commander approves it. A rejected record keeps the reason. A commander's own record counts at once.
+
+**Only the commander registers employees.** There is no public sign-up: in Usuários → *Cadastrar funcionário*, the commander enters name, cargo, e-mail and profile. The employee gets an e-mail with their login and a one-time link to create their own password (valid for 3 days; the commander can resend it). The sign-up page only exists to create the very first commander account on an empty install.
 
 **Records are never deleted.** A canceled incident keeps the original plus who canceled it and why.
 

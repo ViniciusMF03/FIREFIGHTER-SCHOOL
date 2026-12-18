@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  # Only sign-up is open; editing or deleting an account is done by the commander in Usuários.
+  # Sign-up only creates the first account (the commander); everyone else is registered in Usuários.
   devise_for :users, skip: [ :registrations ]
   devise_scope :user do
     get "cadastro", to: "users/registrations#new", as: :new_user_registration
@@ -31,6 +31,7 @@ Rails.application.routes.draw do
     member do
       patch :approve
       delete :reject
+      post :send_access
     end
   end
 

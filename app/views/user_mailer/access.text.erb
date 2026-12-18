@@ -1,0 +1,13 @@
+Olá, <%= @user.name %>,
+
+<%= @commander.name %> cadastrou você no Conduta, o sistema de registros de conduta dos alunos, com o perfil de <%= @user.role_label %>.
+
+Seu login (e-mail): <%= @user.email %>
+
+Para entrar pela primeira vez, crie a sua senha neste link:
+<%= @url %>
+
+O link vale por <%= @valid_for %> e só pode ser usado uma vez. Se ele vencer, peça ao comandante para reenviar o acesso.
+
+<%= @school %>
+Mensagem automática do Conduta. Se você não esperava este e-mail, ignore-o.

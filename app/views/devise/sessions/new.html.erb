@@ -8,7 +8,7 @@
     <%= f.submit "Entrar", class: "#{btn_classes} w-full py-3" %>
   <% end %>
   <% if User.exists? %>
-    <p class="mt-4 text-center text-sm text-slate-600">Não tem cadastro? <%= link_to "Cadastre-se", new_user_registration_path, class: "font-medium text-red-700 hover:underline" %></p>
+    <p class="mt-4 text-center text-sm text-slate-600">Ainda não tem acesso? O comandante faz o seu cadastro e envia o login para o seu e-mail.</p>
     <p class="mt-2 text-center text-xs text-slate-500">Esqueceu a senha? Procure o comandante.</p>
   <% else %>
     <p class="mt-4 rounded-lg bg-amber-50 p-3 text-center text-sm text-amber-900">

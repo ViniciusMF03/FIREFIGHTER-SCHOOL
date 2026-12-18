@@ -1,5 +1,5 @@
 class UsersController < ApplicationController
-  before_action :set_user, only: [ :edit, :update, :approve, :reject ]
+  before_action :set_user, only: [ :edit, :update, :approve, :reject, :send_access ]
 
   def index
     authorize User
@@ -24,10 +24,13 @@ class UsersController < ApplicationController
     @user = authorize User.new(role: :monitor, active: true)
   end
 
+  # The commander registers the employee; the login goes to the employee's e-mail.
   def create
-    @user = authorize User.new(user_params.merge(approved_at: Time.current))
+    @user = authorize User.register_by_commander(user_params.except(:password, :password_confirmation))
     if @user.save
-      redirect_to users_path, notice: "Usuário criado."
+      @user.send_access_email(by: current_user) if @user.active?
+      redirect_to users_path, notice: @user.active? ? "#{@user.name} cadastrado. O login e o link para criar a senha foram enviados para #{@user.email}." :
+                                                      "#{@user.name} cadastrado como inativo. Ative a conta para enviar o acesso."
     else
       render :new, status: :unprocessable_content
     end
@@ -47,6 +50,12 @@ class UsersController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # Sends the login e-mail again, e.g. when the link expired or the person lost it.
+  def send_access
+    @user.send_access_email(by: current_user)
+    redirect_to edit_user_path(@user), notice: "Enviamos um novo e-mail de acesso para #{@user.email}."
   end
 
   private

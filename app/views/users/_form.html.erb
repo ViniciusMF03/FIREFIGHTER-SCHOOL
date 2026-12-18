@@ -10,9 +10,17 @@
     </div>
     <div><%= f.label :role, class: label_classes %><%= f.select :role, User::ROLE_LABELS.invert, {}, class: input_classes %></div>
     <div class="flex items-end"><label class="flex items-center gap-2 pb-3 text-sm"><%= f.check_box :active %> Ativo (pode entrar no sistema)</label></div>
-    <div><%= f.label :password, class: label_classes %><%= f.password_field :password, class: input_classes, autocomplete: "new-password", required: user.new_record? %></div>
-    <div><%= f.label :password_confirmation, class: label_classes %><%= f.password_field :password_confirmation, class: input_classes, autocomplete: "new-password" %></div>
+    <% if user.persisted? %>
+      <div><%= f.label :password, "Nova senha", class: label_classes %><%= f.password_field :password, class: input_classes, autocomplete: "new-password" %></div>
+      <div><%= f.label :password_confirmation, class: label_classes %><%= f.password_field :password_confirmation, class: input_classes, autocomplete: "new-password" %></div>
+    <% end %>
   </div>
-  <% if user.persisted? %><p class="text-xs text-slate-500">Deixe a senha em branco para mantê-la.</p><% end %>
+  <% if user.persisted? %>
+    <p class="text-xs text-slate-500">Deixe a senha em branco para mantê-la.</p>
+  <% else %>
+    <p class="rounded-md border-l-4 border-brass bg-paper px-3 py-2 text-sm text-slate-700">
+      Ao salvar, o funcionário recebe no e-mail informado o login e um link para criar a própria senha (válido por 3 dias).
+    </p>
+  <% end %>
   <div class="flex gap-2"><%= f.submit "Salvar", class: btn_classes %><%= link_to "Voltar", users_path, class: btn_classes(:secondary) %></div>
 <% end %>

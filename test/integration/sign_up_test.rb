@@ -10,39 +10,19 @@ class SignUpTest < ActionDispatch::IntegrationTest
     }.merge(attrs) }
   end
 
-  test "login page links to sign-up, and the form asks only name, cargo, e-mail and password" do
+  test "employees can't sign themselves up: the login page says the commander registers them" do
     get new_user_session_path
-    assert_select "a[href=?]", new_user_registration_path, text: "Cadastre-se"
-    get new_user_registration_path
-    assert_response :success
-    assert_select "input[name='user[name]']"
-    assert_select "input[name='user[position]']"
-    assert_select "[name='user[role]']", count: 0
-  end
+    assert_select "a[href=?]", new_user_registration_path, count: 0
+    assert_match "O comandante faz o seu cadastro", response.body
 
-  test "a new sign-up waits for approval and cannot sign in" do
-    assert_difference -> { User.pending.count } do
-      sign_up
+    get new_user_registration_path
+    assert_redirected_to new_user_session_path
+    assert_no_difference -> { User.count } do
+      sign_up(role: "commander", approved_at: Time.current.to_s, active: "1")
     end
     assert_redirected_to new_user_session_path
     follow_redirect!
-    assert_match "Cadastro recebido! Você poderá entrar assim que o comandante aprovar", response.body
-    user = User.find_by!(email: "carla@test.local")
-    assert user.monitor?
-    assert_equal "Soldado", user.position
-
-    post user_session_path, params: { user: { email: "carla@test.local", password: "senha1234" } }
-    follow_redirect!
-    assert_match "aguarda aprovação do comandante", response.body
-    get root_path
-    assert_redirected_to new_user_session_path
-  end
-
-  test "choosing a profile on sign-up is ignored" do
-    sign_up(role: "commander", approved_at: Time.current.to_s, active: "1")
-    user = User.find_by!(email: "carla@test.local")
-    assert user.monitor?
-    assert user.pending?
+    assert_match "O cadastro de funcionários é feito pelo comandante", response.body
   end
 
   test "the very first account becomes the commander and signs in" do
@@ -61,7 +41,9 @@ class SignUpTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "sign-up errors are shown" do
+  test "first-account sign-up errors are shown" do
+    Incident.delete_all
+    User.delete_all
     assert_no_difference -> { User.count } do
       sign_up(position: "", password: "123", password_confirmation: "456")
     end

@@ -3,10 +3,23 @@ pt-BR:
     failure:
       inactive_account: "Sua conta está desativada. Procure o comandante."
       pending_approval: "Seu cadastro ainda aguarda aprovação do comandante."
+    passwords:
+      updated: "Senha criada! Você já está conectado."
+      updated_not_active: "Senha criada. Sua conta ainda não está ativa; procure o comandante."
+    mailer:
+      reset_password_instructions:
+        subject: "Conduta: link para criar sua senha"
     registrations:
       signed_up: "Bem-vindo! Você é o primeiro usuário e entrou como comandante."
       signed_up_but_pending_approval: "Cadastro recebido! Você poderá entrar assim que o comandante aprovar seu acesso."
   activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            reset_password_token:
+              invalid: "é inválido ou já foi usado. Peça ao comandante para reenviar o acesso."
+              expired: "venceu. Peça ao comandante para reenviar o acesso."
     models:
       user: { one: "Usuário", other: "Usuários" }
       guardian: { one: "Responsável", other: "Responsáveis" }
@@ -22,6 +35,7 @@ pt-BR:
         password_confirmation: "Confirmação da senha"
         role: "Perfil de acesso"
         position: "Cargo ou função"
+        reset_password_token: "O link de acesso"
         active: "Ativo"
       guardian:
         name: "Nome"

@@ -1,3 +1,10 @@
 <% content_for :title, "Editar usuário" %>
 <%= render "shared/page_header", title: "Editar usuário" %>
 <%= render "form", user: @user %>
+<% if policy(@user).send_access? %>
+  <section class="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+    <p class="min-w-0 flex-1 text-sm text-slate-600">O funcionário perdeu o e-mail ou o link venceu? Envie de novo o login e um novo link para criar a senha.</p>
+    <%= button_to "Reenviar e-mail de acesso", send_access_user_path(@user), class: btn_classes(:secondary),
+          data: { turbo_confirm: "Enviar um novo e-mail de acesso para #{@user.email}?" } %>
+  </section>
+<% end %>

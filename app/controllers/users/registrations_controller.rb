@@ -1,6 +1,8 @@
-# Open sign-up: name, e-mail, password and cargo. The access level is never chosen here.
+# Employees never sign themselves up: the commander registers them in Usuários.
+# This page only exists to create the very first account (the commander) on a new install.
 class Users::RegistrationsController < Devise::RegistrationsController
   before_action :redirect_signed_in, only: [ :new, :create ]
+  before_action :only_first_account, only: [ :new, :create ]
 
   def new
     @first_account = !User.exists?
@@ -33,5 +35,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def redirect_signed_in
     redirect_to root_path if user_signed_in?
+  end
+
+  def only_first_account
+    return unless User.exists?
+
+    redirect_to new_user_session_path, alert: "O cadastro de funcionários é feito pelo comandante. Peça a ele o seu acesso."
   end
 end

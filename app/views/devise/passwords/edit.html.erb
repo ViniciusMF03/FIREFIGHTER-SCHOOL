@@ -1,0 +1,15 @@
+<% content_for :title, "Criar senha" %>
+<div class="mx-auto mt-6 max-w-sm">
+  <%= render "shared/banner", title: "Conduta", subtitle: "Crie a sua senha de acesso" %>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "space-y-4 rounded-lg bg-white p-6 shadow-sm" }) do |f| %>
+    <%= form_errors(resource) %>
+    <%= f.hidden_field :reset_password_token %>
+    <div>
+      <%= f.label :password, "Nova senha", class: label_classes %>
+      <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: input_classes, required: true %>
+      <p class="mt-1 text-xs text-slate-500">Mínimo de <%= @minimum_password_length || Devise.password_length.min %> caracteres.</p>
+    </div>
+    <div><%= f.label :password_confirmation, class: label_classes %><%= f.password_field :password_confirmation, autocomplete: "new-password", class: input_classes, required: true %></div>
+    <%= f.submit "Salvar senha e entrar", class: "#{btn_classes} w-full py-3" %>
+  <% end %>
+</div>
