@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conduta: registro de conduta para escolas cívico-militares</title>
+  <meta name="description" content="O monitor registra pelo celular, o comandante aprova, os responsáveis recebem um e-mail e a nota de conduta se atualiza sozinha.">
+  <meta name="author" content="Vinicius Macedo Ferrer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="bar">
+    <div class="wrap bar__inner">
+      <a class="logo" href="#topo">Conduta</a>
+      <nav aria-label="Seções">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#acessos">Acessos</a>
+        <a href="#dados">Dados</a>
+        <a href="#precos">Preços</a>
+        <a class="bar__cta" href="#contato">Falar comigo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- Hero: the visitor plays monitor and commander on a student's record. -->
+    <section class="hero" id="topo">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <h1>Todo aluno começa com 10. O resto fica registrado.</h1>
+          <p class="lead">O Conduta é o caderno de ocorrências da escola cívico-militar, no celular. O monitor registra, o comandante aprova, os responsáveis recebem um e-mail e a nota se atualiza sozinha.</p>
+          <div class="actions">
+            <a class="btn btn--red" href="#precos">Simular o preço</a>
+            <a class="btn btn--line" href="#como-funciona">Ver as telas</a>
+          </div>
+        </div>
+
+        <div class="ficha" id="ficha" aria-labelledby="ficha-nome">
+          <div class="ficha__head">
+            <div>
+              <p class="ficha__nome" id="ficha-nome">Ana Beatriz Lima</p>
+              <p class="ficha__meta">8º B, manhã. Aluna fictícia.</p>
+            </div>
+            <button type="button" class="ficha__reset" id="reset">Recomeçar</button>
+          </div>
+
+          <div class="nota">
+            <p class="nota__label">Nota de conduta</p>
+            <p class="nota__valor" id="nota" data-band="high" aria-live="polite">10,00</p>
+            <div class="escala" aria-hidden="true">
+              <div class="escala__faixas"><span></span><span></span><span></span></div>
+              <span class="escala__marca" id="marca"></span>
+              <div class="escala__nums"><span>0</span><span>7</span><span>9</span><span>10</span></div>
+            </div>
+          </div>
+
+          <div class="ficha__step">
+            <p class="ficha__papel"><span class="papel">Você é o monitor.</span> Registre um item do regimento:</p>
+            <div class="itens" id="itens">
+              <button type="button" data-code="L02" data-desc="Atraso para a formatura" data-pts="-0.20"><span>L02 Atraso para a formatura</span> <b>−0,20</b></button>
+              <button type="button" data-code="M01" data-desc="Uso de celular em sala" data-pts="-0.50"><span>M01 Uso de celular em sala</span> <b>−0,50</b></button>
+              <button type="button" data-code="G01" data-desc="Desrespeito a professor" data-pts="-1.00"><span>G01 Desrespeito a professor</span> <b>−1,00</b></button>
+              <button type="button" class="itens__elogio" data-code="E01" data-desc="Ato meritório" data-pts="0.50"><span>E01 Ato meritório</span> <b>+0,50</b></button>
+            </div>
+          </div>
+
+          <div class="ficha__step" id="pendentes-box" hidden>
+            <p class="ficha__papel"><span class="papel">Agora você é o comandante.</span> Os pontos só contam depois da sua aprovação:</p>
+            <ul class="lista" id="pendentes"></ul>
+          </div>
+
+          <div class="ficha__step" id="historico-box" hidden>
+            <p class="ficha__papel">Histórico</p>
+            <ul class="lista lista--hist" id="historico"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="como-funciona">
+      <div class="wrap">
+        <h2>Do pátio ao relatório</h2>
+        <p class="intro">É assim que um registro percorre a escola, nas telas reais do sistema.</p>
+
+        <ol class="rota">
+          <li class="rota__passo">
+            <div class="rota__texto">
+              <h3>O monitor registra pelo celular</h3>
+              <p>Busca o aluno pelo nome ou matrícula e escolhe o item do regimento. Os pontos aparecem ao lado de cada item, e dá para anotar o local e uma observação.</p>
+            </div>
+            <figure class="tela tela--cel"><img src="assets/celular-registro.jpg" width="693" height="1499" loading="lazy" alt="Formulário de registro no celular com o item Uso de celular em sala selecionado, valendo −0,50."></figure>
+          </li>
+          <li class="rota__passo">
+            <div class="rota__texto">
+              <h3>O comandante aprova</h3>
+              <p>Ele recebe um e-mail e vê um contador no menu. Aprova ou recusa com um toque. Para recusar, precisa escrever o motivo.</p>
+            </div>
+            <figure class="tela"><img src="assets/computador-aprovacao.jpg" width="1280" height="800" loading="lazy" alt="Tela Registros no computador com dois registros aguardando aprovação e os botões Aprovar e Recusar."></figure>
+          </li>
+          <li class="rota__passo">
+            <div class="rota__texto">
+              <h3>A família recebe um e-mail</h3>
+              <p>Um aviso curto com o item, os pontos e a nota atual. A observação interna do monitor fica só no sistema.</p>
+            </div>
+            <figure class="tela tela--mail"><img src="assets/email-responsavel.jpg" width="660" height="404" loading="lazy" alt="E-mail à responsável: L02 Atraso para a formatura, −0,20 ponto, nota de conduta atual 6,60."></figure>
+          </li>
+          <li class="rota__passo">
+            <div class="rota__texto">
+              <h3>O relatório sai pronto</h3>
+              <p>Do mês ou do ano, por turma, item, categoria e local, com os reincidentes. Baixe em PDF para imprimir ou em planilha para o Excel.</p>
+            </div>
+            <figure class="tela"><img src="assets/computador-relatorio.jpg" width="1280" height="800" loading="lazy" alt="Relatório anual com 40 alunos, 362 infrações e 81 elogios, tabela por mês e botões Baixar PDF e Excel."></figure>
+          </li>
+        </ol>
+
+        <div class="video" id="video" hidden>
+          <h3>O sistema em funcionamento</h3>
+          <video controls preload="metadata" poster="assets/computador-aprovacao.jpg">
+            <source src="assets/conduta-demo.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--ink" id="acessos">
+      <div class="wrap">
+        <h2>Cada um faz o que é da sua função</h2>
+        <p class="intro">Só o comandante cadastra funcionários. Cada pessoa recebe o próprio login por e-mail e cria a sua senha.</p>
+
+        <div class="tabela-wrap" tabindex="0" role="region" aria-label="Permissões por função">
+          <table class="perm">
+            <thead>
+              <tr><th scope="col"><span class="sr">Ação</span></th><th scope="col">Monitor</th><th scope="col">Comandante</th><th scope="col">Coordenação</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Registrar infrações e elogios</th><td class="sim">Sim</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+              <tr><th scope="row">Aprovar ou recusar registros</th><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+              <tr><th scope="row">Cancelar um registro, com motivo</th><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+              <tr><th scope="row">Ver nota e histórico dos alunos</th><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+              <tr><th scope="row">Ver contatos dos responsáveis</th><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+              <tr><th scope="row">Relatórios em PDF e Excel</th><td class="parcial">Os próprios</td><td class="sim">Todos</td><td class="sim">Todos</td></tr>
+              <tr><th scope="row">Cadastrar alunos, turmas e regimento</th><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+              <tr><th scope="row">Cadastrar funcionários</th><td class="nao">Não</td><td class="sim">Sim</td><td class="nao">Não</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap dois">
+        <h2>Vem junto</h2>
+        <dl class="incluso">
+          <dt>Celular e computador</dt>
+          <dd>Abre no navegador, sem instalar nada. No celular, dá para pôr na tela inicial.</dd>
+          <dt>O regimento da sua escola</dt>
+          <dd>Itens leves, médios, graves e elogios, com os pontos que a escola definir.</dd>
+          <dt>Importação de alunos</dt>
+          <dd>Envie a planilha da rede estadual. As turmas que faltarem são criadas na hora.</dd>
+          <dt>Nada se perde</dt>
+          <dd>Registros não são apagados. Cada cancelamento ou recusa guarda quem fez, quando e por quê.</dd>
+          <dt>Implantação e treinamento</dt>
+          <dd>Cadastro de turmas, alunos e regimento, e treinamento do comandante e dos monitores.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec sec--paper" id="dados">
+      <div class="wrap dois">
+        <div>
+          <h2>Dados de menores, tratados como tal</h2>
+          <p class="intro">O Conduta foi feito seguindo a LGPD desde o primeiro dia.</p>
+        </div>
+        <ul class="checks">
+          <li>Telefone e e-mail dos responsáveis só para o comandante e a coordenação.</li>
+          <li>Nos relatórios, cada monitor vê só os próprios registros.</li>
+          <li>Cada funcionário cria a própria senha, por um link que vale uma vez só.</li>
+          <li>PDFs marcados como documento de uso restrito.</li>
+          <li>Planilhas exportadas protegidas contra fórmulas maliciosas.</li>
+          <li>Toda alteração guarda quem a fez.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="precos">
+      <div class="wrap">
+        <h2>Quanto custa para a sua escola</h2>
+        <p class="intro">Assinatura com hospedagem, atualizações, cópias de segurança e suporte incluídos.</p>
+
+        <form class="orc" id="simulador" novalidate>
+          <div class="orc__campos">
+            <label class="orc__label" for="alunos">Quantos alunos a escola tem?</label>
+            <div class="orc__alunos">
+              <input type="range" id="alunos-range" min="50" max="2000" step="10" value="400" aria-label="Número de alunos, controle deslizante">
+              <input type="number" id="alunos" min="1" max="10000" value="400" inputmode="numeric">
+            </div>
+
+            <fieldset class="orc__plano">
+              <legend class="orc__label">Como prefere pagar?</legend>
+              <label><input type="radio" name="plano" value="mensal" checked><span>Todo mês</span></label>
+              <label><input type="radio" name="plano" value="anual"><span>Uma vez por ano <small id="anual-desconto"></small></span></label>
+            </fieldset>
+          </div>
+
+          <div class="orc__folha" aria-live="polite">
+            <p class="orc__titulo">Estimativa</p>
+            <p class="orc__total"><span id="mensal">R$ 0,00</span> <small>por mês</small></p>
+            <table class="orc__linhas">
+              <tr><th scope="row">Por aluno, por mês</th><td id="por-aluno"></td></tr>
+              <tr><th scope="row">Implantação e treinamento, uma vez</th><td id="implantacao"></td></tr>
+              <tr class="orc__soma"><th scope="row">Primeiro ano, tudo incluído</th><td id="primeiro-ano"></td></tr>
+            </table>
+            <a class="btn btn--red btn--full" href="#contato">Pedir a proposta</a>
+          </div>
+        </form>
+        <p class="orc__nota" id="sim-note"></p>
+      </div>
+    </section>
+
+    <section class="contato" id="contato">
+      <div class="wrap">
+        <h2>Vamos levar o Conduta para a sua escola</h2>
+        <p class="intro">Diga quantos alunos e turmas a escola tem. Eu respondo com uma proposta e marco uma demonstração.</p>
+        <div class="actions" id="contact-actions"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap rodape__inner">
+      <span class="logo logo--ink">Conduta</span>
+      <p>Desenvolvido por Vinicius Macedo Ferrer. © <span id="ano">2026</span>, todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

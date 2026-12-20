@@ -22,9 +22,10 @@ module Conduta
     # in config/environments, which are processed later.
     #
     # Shown at the end of e-mails to guardians.
+    # Read as UTF-8 even when the server has no locale set, so accented names don't break e-mails.
     config.x.school_name = ENV.fetch("SCHOOL_NAME",
-      "Escola Estadual Cívico-Militar Professor Alberto Elpídio Ferreira Dias (Professor Tito)")
-    config.x.school_short_name = ENV.fetch("SCHOOL_SHORT_NAME", "EECM Professor Tito")
+      "Escola Estadual Cívico-Militar Professor Alberto Elpídio Ferreira Dias (Professor Tito)").dup.force_encoding(Encoding::UTF_8)
+    config.x.school_short_name = ENV.fetch("SCHOOL_SHORT_NAME", "EECM Professor Tito").dup.force_encoding(Encoding::UTF_8)
 
     config.time_zone = "America/Campo_Grande"
     config.i18n.default_locale = :"pt-BR"
