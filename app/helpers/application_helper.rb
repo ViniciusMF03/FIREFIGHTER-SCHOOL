@@ -90,7 +90,7 @@ module ApplicationHelper
 
   def form_errors(record)
     return if record.errors.none?
-    tag.div(class: "mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800") do
+    tag.div(class: "mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800", role: "alert") do
       tag.p("Corrija os erros abaixo:", class: "font-semibold") +
         tag.ul(safe_join(record.errors.full_messages.map { |m| tag.li(m) }), class: "mt-1 list-disc pl-5")
     end

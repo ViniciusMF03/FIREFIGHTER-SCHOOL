@@ -31,6 +31,7 @@ class IncidentReportTest < ActiveSupport::TestCase
   end
 
   test "annual summary lists twelve months and every section adds up to the total" do
+    Incident.order(:id).first.update_columns(location: nil) # records from before the location was required
     r = report(view: "summary", period: "year", year: 2026)
     assert_equal 12, r.by_month.size
     assert_equal "Relatório anual", r.title
@@ -108,7 +109,8 @@ class IncidentReportTest < ActiveSupport::TestCase
 
   def record(student, infraction, time, user: :monitor, **attrs)
     student = students(student) if student.is_a?(Symbol)
-    Incident.create!(student:, infraction: infractions(infraction), user: users(user), occurred_at: Time.zone.parse(time), **attrs)
+    Incident.create!(student:, infraction: infractions(infraction), user: users(user), occurred_at: Time.zone.parse(time),
+                     location: "Pátio", description: "Registro de teste", **attrs)
   end
 
   test "pending and rejected records are counted apart, never add points, and say so in the CSV" do

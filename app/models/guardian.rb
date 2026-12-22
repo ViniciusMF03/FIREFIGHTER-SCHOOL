@@ -28,6 +28,15 @@ class Guardian < ApplicationRecord
     end
   end
 
+  # Brazilian mobile numbers (DDD + 9 + 8 digits) in the international form WhatsApp needs,
+  # e.g. 5567999998888. Landlines and anything else give nil: they can't get WhatsApp messages.
+  def whatsapp_number
+    case phone_digits
+    when /\A\d{2}9\d{8}\z/ then "55#{phone_digits}"
+    when /\A55\d{2}9\d{8}\z/ then phone_digits
+    end
+  end
+
   def contact = [ formatted_phone, email ].compact_blank.join(" · ")
   def to_s = "#{name} (#{relationship_label}): #{contact}"
 

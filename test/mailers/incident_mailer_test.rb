@@ -17,7 +17,8 @@ class IncidentMailerTest < ActionMailer::TestCase
   end
 
   test "commendation has its own wording" do
-    incident = Incident.create!(student: students(:ana), infraction: infractions(:praise), user: users(:monitor), location: "Quadra")
+    incident = Incident.create!(student: students(:ana), infraction: infractions(:praise), user: users(:monitor), location: "Quadra",
+                                description: "Ajudou um colega")
     mail = IncidentMailer.with(incident:, guardian: guardians(:ana_mother)).registered
     assert_match "Elogio registrado: Ana Souza", mail.subject
     assert_match "recebeu um elogio", mail.text_part.body.to_s

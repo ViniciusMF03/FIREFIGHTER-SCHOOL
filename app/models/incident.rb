@@ -19,6 +19,10 @@ class Incident < ApplicationRecord
 
   validates :points, presence: true
   validates :occurred_at, presence: true
+  # Every new record must say where it happened and what happened. Old records without them
+  # still count and can still be approved, rejected or canceled.
+  validates :location, :description, presence: true, on: :create
+  validates :description, length: { minimum: 5, message: "precisa ter pelo menos 5 caracteres" }, on: :create, allow_blank: true
   validates :cancel_reason, presence: true, if: :canceled?
   validates :reject_reason, presence: true, if: :rejected?
   validate :student_and_infraction_active, on: :create

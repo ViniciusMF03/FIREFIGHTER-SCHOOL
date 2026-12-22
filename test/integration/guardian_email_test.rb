@@ -5,7 +5,8 @@ class GuardianEmailTest < ActionDispatch::IntegrationTest
   include ActionMailer::TestHelper
 
   def record_for(student)
-    post incidents_path, params: { incident: { student_id: student.id, infraction_id: infractions(:phone).id, occurred_at: Time.current } }
+    post incidents_path, params: { incident: { student_id: student.id, infraction_id: infractions(:phone).id,
+                                               description: "Celular na aula", location: "Sala 12", occurred_at: Time.current } }
   end
 
   test "a commander's record goes out at once: one message per guardian with an e-mail" do

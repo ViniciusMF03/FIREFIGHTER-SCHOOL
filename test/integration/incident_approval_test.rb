@@ -10,7 +10,7 @@ class IncidentApprovalTest < ActionDispatch::IntegrationTest
   def record_as_monitor
     sign_in users(:monitor)
     post incidents_path, params: { incident: { student_id: students(:ana).id, infraction_id: infractions(:phone).id,
-                                               description: "Celular na aula", occurred_at: Time.current } }
+                                               description: "Celular na aula", location: "Sala 12", occurred_at: Time.current } }
     sign_out :user
     Incident.last
   end
@@ -19,7 +19,8 @@ class IncidentApprovalTest < ActionDispatch::IntegrationTest
     sign_in users(:monitor)
     before = students(:ana).score
     assert_enqueued_emails 1 do
-      post incidents_path, params: { incident: { student_id: students(:ana).id, infraction_id: infractions(:phone).id, occurred_at: Time.current } }
+      post incidents_path, params: { incident: { student_id: students(:ana).id, infraction_id: infractions(:phone).id,
+                                                 description: "Celular na aula", location: "Sala 12", occurred_at: Time.current } }
     end
     incident = Incident.last
     assert incident.pending?

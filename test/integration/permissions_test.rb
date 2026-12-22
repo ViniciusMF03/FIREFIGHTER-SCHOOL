@@ -28,6 +28,30 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("10"), students(:bruno).score, "points wait for the commander"
   end
 
+  test "a record without location or observation is not saved" do
+    sign_in users(:monitor)
+    assert_no_difference -> { Incident.count } do
+      post incidents_path, params: { incident: { student_id: students(:bruno).id, infraction_id: infractions(:phone).id,
+                                                 description: "", location: "", occurred_at: Time.current } }
+    end
+    assert_response :unprocessable_entity
+    assert_select "#error_explanation, [role=alert]"
+  end
+
+  test "WhatsApp notice: only on approved records, only for who can see family contacts" do
+    sign_in users(:commander)
+    get incident_path(incidents(:ana_uniform))
+    assert_select "a[href^='https://wa.me/5567999998888']", text: "Enviar no WhatsApp"
+
+    get incident_path(incidents(:ana_phone_canceled))
+    assert_select "a[href^='https://wa.me/']", count: 0
+
+    sign_out :user
+    sign_in users(:monitor)
+    get incident_path(incidents(:ana_uniform))
+    assert_select "a[href^='https://wa.me/']", count: 0
+  end
+
   test "viewer cannot record" do
     sign_in users(:viewer)
     assert_no_difference -> { Incident.count } do

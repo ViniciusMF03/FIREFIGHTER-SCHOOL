@@ -1,8 +1,28 @@
 require "test_helper"
 
 class IncidentTest < ActiveSupport::TestCase
+  test "a new record needs a location and an observation" do
+    incident = Incident.new(student: students(:bruno), infraction: infractions(:phone), user: users(:monitor),
+                            location: " ", description: "")
+    assert_not incident.valid?
+    assert incident.errors.added?(:location, :blank)
+    assert incident.errors.added?(:description, :blank)
+
+    incident.assign_attributes(location: "Sala 12", description: "ok")
+    assert_not incident.valid?, "an observation of a few letters says nothing"
+    incident.description = "Celular durante a prova"
+    assert incident.valid?
+  end
+
+  test "old records without location or observation can still be reviewed" do
+    incident = incidents(:ana_uniform)
+    incident.update_columns(location: nil, description: nil)
+    assert incident.cancel!(by: users(:commander), reason: "Registro duplicado")
+  end
+
   test "copies points from infraction and keeps them after catalog change" do
-    incident = Incident.create!(student: students(:bruno), infraction: infractions(:phone), user: users(:monitor))
+    incident = Incident.create!(student: students(:bruno), infraction: infractions(:phone), user: users(:monitor),
+                                location: "Sala 12", description: "Celular na aula")
     assert_equal BigDecimal("-0.50"), incident.points
     infractions(:phone).update!(points: -1.0)
     assert_equal BigDecimal("-0.50"), incident.reload.points
